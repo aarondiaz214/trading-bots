@@ -148,6 +148,11 @@ class Alpaca:
         rows = self._req("GET", "/v2/calendar", params=dict(start=day.isoformat(), end=day.isoformat()))
         return rows[0] if rows else None
 
+    def prev_trading_day(self, day):
+        rows = self._req("GET", "/v2/calendar", params=dict(start=(day - dt.timedelta(days=10)).isoformat(),
+                                                            end=(day - dt.timedelta(days=1)).isoformat()))
+        return dt.date.fromisoformat(rows[-1]["date"]) if rows else day - dt.timedelta(days=1)
+
     def positions(self):
         return {p["symbol"]: p for p in self._req("GET", "/v2/positions")}
 
@@ -732,6 +737,13 @@ def main():
     cal = ap.calendar(day)
     force = next((a.split("=")[1] for a in sys.argv if a.startswith("--job=")), None)
     try:
+        # catch-up: if last night's prefilter is missing (first run, or GitHub skipped it), build it before the watchlist
+        pf_date = load("prefilter.json", {}).get("date")
+        catch_up = (not force and cal and now.time() < dt.time(9, 10) and not ds.get("catch_up")
+                    and (not pf_date or dt.date.fromisoformat(pf_date) < ap.prev_trading_day(day)))
+        if catch_up:
+            ds["catch_up"] = True
+            job_nightly(ap, day)
         if force == "nightly" or (not force and cal and now.time() >= dt.time(*hm(RULES["cycle"]["nightly_after_et"])) and not ds.get("nightly")):
             job_nightly(ap, day)
             if force != "nightly":

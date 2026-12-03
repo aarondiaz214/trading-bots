@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "4,14,24,34,44,54 13-21 * * 1-5"
     - cron: "14,44 23 * * 1-5"
+  push:
+    paths: [".github/run-now/trend-join-test"]   # touching this file runs a connection test
   workflow_dispatch:
     inputs:
       mode:
@@ -36,6 +38,7 @@ jobs:
         run: |
           ARG=""
           [ "${{ inputs.mode }}" = "test" ] && ARG="--test"
+          [ "${{ github.event_name }}" = "push" ] && ARG="--test"
           [ "${{ inputs.mode }}" = "force" ] && ARG="--job=nightly"
           python bots/trend_join/trend_join.py $ARG
       - name: Save memory
