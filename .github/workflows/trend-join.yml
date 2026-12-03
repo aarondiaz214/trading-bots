@@ -46,7 +46,7 @@ jobs:
           [ "${{ inputs.mode }}" = "force" ] && ARG="--job=nightly"
           # during market hours a normal run stays alive and works every 90 s (handoff to the next queued run at ~5.5 h)
           [ -z "$ARG" ] && ARG="--loop"
-          python bots/trend_join/trend_join.py $ARG
+          python -u bots/trend_join/trend_join.py $ARG
       - name: Save memory
         if: always()
         run: bash scripts/commit_state.sh state/trend_join

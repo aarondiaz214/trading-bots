@@ -32,7 +32,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: python bots/trend_join/backtest.py --years "${{ inputs.years || '2' }}"
+        run: python -u bots/trend_join/backtest.py --years "${{ inputs.years || '2' }}"
       - name: Save results
         if: always()
         run: bash scripts/commit_state.sh state/trend_join
