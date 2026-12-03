@@ -1,0 +1,57 @@
+{
+ "run_at": "2026-12-03T01:30:43-05:00",
+ "period": [
+  "2024-12-02",
+  "2026-12-02"
+ ],
+ "rules": "Trend Join Long v2",
+ "pass_marks": {
+  "min_trades": 200,
+  "min_avg_r": 0.15,
+  "min_pf": 1.3,
+  "max_dd_r": 10.0,
+  "oos_frac": 0.3
+ },
+ "result": {
+  "trades": 0,
+  "avg_r": 0.0,
+  "win_rate": 0.0,
+  "pf": 0.0,
+  "total_r": 0.0,
+  "max_dd_r": 0.0,
+  "oos_trades": 0,
+  "oos_avg_r": 0.0,
+  "verdict": "FAIL"
+ },
+ "checks": {
+  "200+ trades": false,
+  "average >= +0.15R": false,
+  "profit factor >= 1.3": false,
+  "max drawdown < 10R": false,
+  "out-of-sample average > 0R": false
+ },
+ "verdict": "FAIL",
+ "diagnostics": {
+  "days": 502,
+  "gap_days": 312,
+  "candidates": 998,
+  "watch": 110,
+  "orders": 0
+ },
+ "top_skip_reasons": {
+  "no news catalyst": 487,
+  "premarket gap/volume": 366,
+  "relative volume < 2x": 325,
+  "market gate closed": 283,
+  "last 30-min bar closed below VWAP": 81,
+  "high of day is in the latest bar": 51,
+  "sector cap": 18,
+  "room target 138.70 is not above the high of day 145.45": 7
+ },
+ "minutes": 19.9,
+ "biases": [
+  "today's index members (survivorship bias)",
+  "VIX gate uses the daily open vs prior close",
+  "fills resolved on 5-minute bars, stop assumed first when a bar hits both"
+ ]
+}
