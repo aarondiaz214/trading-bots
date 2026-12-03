@@ -284,20 +284,22 @@ def run(years=2.0, end=None, data=None, log=print):
         for c in cands:
             d = intr.get(c["sym"])
             if d is None:
-                skip("no intraday data")
+                skip("no intraday data", date=str(D), sym=c["sym"])
                 continue
             pre = d[(d.index.date == D) & (d.index.time < dt.time(9, 30))]
             if pre.empty:
-                skip("no premarket bars")
+                skip("no premarket bars", date=str(D), sym=c["sym"], intraday_rows=len(d),
+                     first=str(d.index[0]) if len(d) else "")
                 continue
             last = float(pre["Close"].iloc[-1])
             if not ((last / c["close"] - 1) * 100 >= S["min_gap_pct"] and last > c["high"]
                     and pre["Volume"].sum() >= S["min_premarket_volume"]):
-                skip("premarket gap/volume")
+                skip("premarket gap/volume", date=str(D), sym=c["sym"], pre_last=round(last, 2), prev_close=round(c["close"], 2),
+                     prev_high=round(c["high"], 2), pre_vol=int(pre["Volume"].sum()))
                 continue
             c["news"] = (news.get(c["sym"]) or [""])[0]
             if S["require_catalyst"] and not c["news"]:
-                skip("no news catalyst")
+                skip("no news catalyst", date=str(D), sym=c["sym"], news_syms=len(news))
                 continue
             if per_sector.get(c["sector"], 0) >= T.RULES["leadership"]["max_per_sector"]:
                 skip("sector cap")
