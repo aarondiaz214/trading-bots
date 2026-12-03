@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-03T02:20:03-05:00",
+ "run_at": "2026-12-03T02:36:05-05:00",
  "period": [
   "2024-12-02",
   "2026-12-02"
@@ -32,23 +32,28 @@
  },
  "verdict": "FAIL",
  "diagnostics": {
+  "news_coverage_start": "2026-04-01",
   "days": 502,
   "gap_days": 312,
   "candidates": 998,
-  "watch": 110,
-  "orders": 0
+  "watch": 457,
+  "orders": 1
  },
  "top_skip_reasons": {
-  "no news catalyst": 487,
+  "market gate closed": 1161,
+  "relative volume < 2x": 992,
   "premarket gap/volume": 366,
-  "relative volume < 2x": 325,
-  "market gate closed": 283,
-  "last 30-min bar closed below VWAP": 81,
-  "high of day is in the latest bar": 51,
-  "sector cap": 18,
+  "last 30-min bar closed below VWAP": 350,
+  "high of day is in the latest bar": 170,
+  "no news catalyst": 102,
+  "sector cap": 56,
   "room target 138.70 is not above the high of day 145.45": 7
  },
- "minutes": 15.8,
+ "minutes": 13.8,
+ "news_verified": {
+  "trades": 0,
+  "avg_r": 0.0
+ },
  "biases": [
   "today's index members (survivorship bias)",
   "VIX gate uses the daily open vs prior close",
