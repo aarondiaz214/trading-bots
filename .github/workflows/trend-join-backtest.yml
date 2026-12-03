@@ -1,0 +1,38 @@
+name: Trend Join v2 backtest
+on:
+  schedule:
+    - cron: "17 14 * * 6"          # every Saturday morning
+  push:
+    paths: [".github/run-now/trend-join-backtest"]
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "years of history"
+        default: "2"
+permissions:
+  contents: write
+concurrency:
+  group: trend-join-backtest
+  cancel-in-progress: false
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Backtest
+        env:
+          BOT_STATE_DIR: ${{ github.workspace }}/state/trend_join
+          TREND_JOIN_V2_BOT_TOKEN: ${{ secrets.TREND_JOIN_V2_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python bots/trend_join/backtest.py --years "${{ inputs.years || '2' }}"
+      - name: Save results
+        if: always()
+        run: bash scripts/commit_state.sh state/trend_join

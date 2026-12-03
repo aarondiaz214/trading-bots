@@ -280,6 +280,44 @@ def _tables(url):
     return pd.read_html(io.StringIO(r.text))
 
 
+def nasdaq100():
+    """Nasdaq-100 {symbol: sector}. Wikipedia table (any column named Ticker/Symbol), then Nasdaq.com's
+    own list API, then the last good list saved in state, then a bundled fallback list."""
+    try:
+        for tb in _tables("https://en.wikipedia.org/wiki/Nasdaq-100"):
+            if isinstance(tb.columns, pd.MultiIndex):
+                tb.columns = [" ".join(str(x) for x in c if "Unnamed" not in str(x)).strip() for c in tb.columns]
+            cols = {str(c).strip().lower(): c for c in tb.columns}
+            tcol = next((cols[k] for k in cols if k in ("ticker", "symbol", "ticker symbol")), None)
+            if tcol is None or not 90 <= len(tb) <= 110:
+                continue
+            scol = next((cols[k] for k in cols if "sector" in k), None)
+            out = {str(t).strip().replace(".", "-"): (str(tb[scol].iloc[i]) if scol is not None else "Unknown")
+                   for i, t in enumerate(tb[tcol]) if str(t).strip().isupper()}
+            if len(out) >= 90:
+                save("ndx_cache.json", out)
+                return out, "wikipedia"
+    except Exception as e:
+        print("Nasdaq-100 from Wikipedia failed:", e)
+    try:
+        r = requests.get("https://api.nasdaq.com/api/quote/list-type/nasdaq100", timeout=30,
+                         headers=dict(UA, Accept="application/json, text/plain, */*", Origin="https://www.nasdaq.com",
+                                      Referer="https://www.nasdaq.com/"))
+        r.raise_for_status()
+        rows = r.json()["data"]["data"]["rows"]
+        out = {str(x["symbol"]).strip().replace(".", "-").replace("/", "-"): "Unknown" for x in rows}
+        if len(out) >= 90:
+            save("ndx_cache.json", out)
+            return out, "nasdaq.com"
+    except Exception as e:
+        print("Nasdaq-100 from Nasdaq.com failed:", e)
+    cached = load("ndx_cache.json", {})
+    if len(cached) >= 90:
+        return cached, "saved list"
+    fb = json.loads((HERE / "ndx_fallback.json").read_text())["symbols"]
+    return {s_: "Unknown" for s_ in fb}, "bundled fallback"
+
+
 def universe_symbols():
     """S&P 500 + Nasdaq-100 with GICS sectors. Wikipedia first, a GitHub dataset as backup,
     then the last good list saved in state."""
@@ -299,16 +337,13 @@ def universe_symbols():
             sectors.update({str(s).replace(".", "-"): sec for s, sec in zip(sp["Symbol"], sp[sec_col])})
         except Exception as e2:
             print("S&P 500 backup failed:", e2)
-    try:
-        for tb in _tables("https://en.wikipedia.org/wiki/Nasdaq-100"):
-            tcol = next((c for c in tb.columns if str(c) in ("Ticker", "Symbol")), None)
-            if tcol is not None and len(tb) > 80:
-                scol = next((c for c in tb.columns if "Sector" in str(c)), None)
-                for i, s in enumerate(tb[tcol]):
-                    sectors.setdefault(str(s).replace(".", "-"), tb[scol].iloc[i] if scol is not None else "Unknown")
-                break
-    except Exception as e:
-        print("Nasdaq-100 from Wikipedia failed:", e)
+    ndx, src = nasdaq100()
+    added = 0
+    for sym in ndx:
+        if sym not in sectors:
+            sectors[sym] = ndx[sym]
+            added += 1
+    journal("UNIVERSE", sp500=len(sectors) - added, ndx=len(ndx), ndx_source=src, ndx_added=added)
     if len(sectors) >= 400:
         save("universe_cache.json", sectors)
     else:
@@ -749,6 +784,50 @@ def job_reconcile(ap, day, trades):
 
 # ============================================================================ dispatcher
 def main():
+    """One pass. With --loop (used by GitHub during market hours) it keeps passing every
+    LOOP_SECONDS until the session ends or the job nears GitHub's 6-hour limit, so a late or
+    skipped GitHub schedule can't make it miss a cycle or the close-out."""
+    if "--loop" not in sys.argv:
+        return run_once()
+    t0, last_save = time.time(), time.time()
+    budget = float(os.environ.get("LOOP_BUDGET_MIN", "330")) * 60
+    while True:
+        try:
+            run_once()
+        except SystemExit:
+            raise
+        except Exception:
+            traceback.print_exc()
+        now = now_et()
+        if time.time() - last_save > 15 * 60:
+            save_state_to_repo()
+            last_save = time.time()
+        session_end = dt.datetime.combine(now.date(), dt.time(16, 15), ET)
+        if not in_session_window(now) or now >= session_end or time.time() - t0 > budget:
+            print(f"loop done at {now:%H:%M} ET after {(time.time() - t0) / 60:.0f} min")
+            return 0
+        time.sleep(LOOP_SECONDS)
+
+
+LOOP_SECONDS = 90
+
+
+def in_session_window(now):
+    """09:00-16:15 ET on weekdays: the stretch where the loop keeps itself alive."""
+    return now.weekday() < 5 and dt.time(9, 0) <= now.time() < dt.time(16, 15)
+
+
+def save_state_to_repo():
+    """Commit state mid-loop so a killed runner never loses trade records (GitHub only)."""
+    ws = os.environ.get("GITHUB_WORKSPACE")
+    if not ws:
+        return
+    import subprocess
+    rel = os.path.relpath(STATE, ws)
+    subprocess.run(["bash", os.path.join(ws, "scripts", "commit_state.sh"), rel], cwd=ws, check=False)
+
+
+def run_once():
     now = now_et()
     day = now.date()
     if "--test" in sys.argv:

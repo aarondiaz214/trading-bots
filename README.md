@@ -28,8 +28,17 @@ Alert and paper-trading tools for education only. Not financial advice.
 - **Run one by hand:** Actions tab → pick the bot → *Run workflow* → `test` (Telegram test message) or `force` (scan now).
 - Source notebooks are in `colab/` for reference; the code in `bots/` is what runs.
 
+## Reliability
+- **Trend Join stays alive all session.** A normal run during 9:00 AM-4:15 PM ET keeps working every 90 seconds
+  (up to ~5.5 hours, then the next queued run takes over), saving its memory every 15 minutes. One GitHub run is
+  enough to cover every cycle and the close-out, so late or skipped schedules no longer matter.
+- **Stock list:** S&P 500 (Wikipedia, backup: GitHub dataset) + Nasdaq-100 (Wikipedia, backup: Nasdaq.com, then
+  the last saved list, then a bundled list). A missing or empty list is rebuilt on the first morning run.
+- **Backtest:** `Trend Join v2 backtest` runs every Saturday on 2 years of Alpaca data with the live rule code and
+  posts PASS/FAIL to Telegram (results in `state/trend_join/backtest`).
+
 ## Honest limits
 - Data is Yahoo Finance (delayed). Check live quotes before any trade.
 - GitHub can delay or skip scheduled runs when it's busy. Trend Join retries the close-out on every run
   from 15 minutes before the close, and every entry carries its stop at Alpaca.
-- Trend Join v2 is unproven (no backtest PASS yet). It trades a paper account only.
+- Trend Join v2 trades a paper account only. Real money needs a backtest PASS and then 8+ weeks of paper results.
