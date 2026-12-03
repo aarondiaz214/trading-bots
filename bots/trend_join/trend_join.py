@@ -284,9 +284,16 @@ def nasdaq100():
     """Nasdaq-100 {symbol: sector}. Wikipedia table (any column named Ticker/Symbol), then Nasdaq.com's
     own list API, then the last good list saved in state, then a bundled fallback list."""
     diag = []
-    try:
-        tables = _tables("https://en.wikipedia.org/wiki/Nasdaq-100")
-        diag.append("wiki tables: " + "; ".join(f"{len(t)}x{[str(c)[:12] for c in t.columns][:4]}" for t in tables)[:600])
+    sources = [("wikipedia list", "https://en.wikipedia.org/wiki/List_of_Nasdaq-100_companies"),
+               ("wikipedia", "https://en.wikipedia.org/wiki/Nasdaq-100"),
+               ("stockanalysis.com", "https://stockanalysis.com/list/nasdaq-100-stocks/"),
+               ("slickcharts.com", "https://www.slickcharts.com/nasdaq100")]
+    for name, url in sources:
+        try:
+            tables = _tables(url)
+        except Exception as e:
+            diag.append(f"{name}: {type(e).__name__}: {str(e)[:120]}")
+            continue
         for tb in tables:
             if isinstance(tb.columns, pd.MultiIndex):
                 tb.columns = [" ".join(str(x) for x in c if "Unnamed" not in str(x)).strip() for c in tb.columns]
@@ -296,15 +303,14 @@ def nasdaq100():
                 continue
             scol = next((cols[k] for k in cols if "sector" in k), None)
             out = {str(t).strip().replace(".", "-"): (str(tb[scol].iloc[i]) if scol is not None else "Unknown")
-                   for i, t in enumerate(tb[tcol]) if str(t).strip().isupper()}
+                   for i, t in enumerate(tb[tcol]) if str(t).strip().replace("-", "").replace(".", "").isalpha() and str(t).strip().isupper()}
             if len(out) >= 90:
                 save("ndx_cache.json", out)
-                return out, "wikipedia"
-    except Exception as e:
-        print("Nasdaq-100 from Wikipedia failed:", e)
-        diag.append(f"wiki error: {type(e).__name__}: {str(e)[:150]}")
+                journal("NDX_DIAG", source=name, count=len(out), notes=diag)
+                return out, name
+        diag.append(f"{name}: no 90-110 row ticker table")
     try:
-        r = requests.get("https://api.nasdaq.com/api/quote/list-type/nasdaq100", timeout=30,
+        r = requests.get("https://api.nasdaq.com/api/quote/list-type/nasdaq100", timeout=15,
                          headers=dict(UA, Accept="application/json, text/plain, */*", Origin="https://www.nasdaq.com",
                                       Referer="https://www.nasdaq.com/"))
         r.raise_for_status()
