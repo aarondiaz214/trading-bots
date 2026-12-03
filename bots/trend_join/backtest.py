@@ -247,9 +247,12 @@ def run(years=2.0, end=None, data=None, log=print):
     days = [d for d in spy.index if start <= d <= end]
     U, S, M = T.RULES["universe"], T.RULES["stocks_in_play"], T.RULES["market_filter"]
     trades, skips, diag = [], {}, dict(days=len(days), gap_days=0, candidates=0, watch=0, orders=0)
+    signals = []
 
-    def skip(why):
+    def skip(why, **kw):
         skips[why] = skips.get(why, 0) + 1
+        if kw:
+            signals.append(dict(why=why, **kw))
 
     for k, D in enumerate(days):
         prev = spy.index[spy.index.get_loc(D) - 1]
@@ -336,7 +339,8 @@ def run(years=2.0, end=None, data=None, log=print):
                     continue
                 px = float(spy_b["Close"].iloc[-1])
                 if not (px > sma50 and px > T.vwap(spy_b) and vix_ok):
-                    skip("market gate closed")
+                    skip("market gate closed", date=str(D), cycle=cyc.strftime("%H:%M"), spy=round(px, 2),
+                         sma50=round(sma50, 2), vwap=round(T.vwap(spy_b), 2), vix_ok=bool(vix_ok))
                     continue
                 if realized <= T.RULES["risk"]["daily_loss_limit_r"] or \
                         (morning_peak > 0 and realized < morning_peak * (1 - T.RULES["risk"]["giveback_brake_pct_of_morning_profit"] / 100)):
@@ -356,12 +360,13 @@ def run(years=2.0, end=None, data=None, log=print):
                     hist = done_bars(intr[s], cyc)
                     ok, rv = T.rvol_ok(s, hist, hist, D)
                     if not ok:
-                        skip("relative volume < 2x")
+                        skip("relative volume < 2x", date=str(D), sym=s, cycle=cyc.strftime("%H:%M"), rv=round(rv, 2))
                         continue
                     dd = daily[s].loc[:D]
                     plan, why = T.plan_setup(slot, w, hist, dd, D)
                     if not plan:
-                        skip(why.split(" (")[0] if why else "no setup")
+                        skip(why.split(" (")[0] if why else "no setup", date=str(D), sym=s, cycle=cyc.strftime("%H:%M"),
+                             rv=round(rv, 2), detail=why)
                         continue
                     qty = int(EQUITY * T.RULES["risk"]["risk_per_trade_pct"] / 100 // plan["risk"])
                     qty = min(qty, int(EQUITY * T.RULES["risk"]["max_position_pct"] / 100 // plan["limit"]))
@@ -400,8 +405,11 @@ def run(years=2.0, end=None, data=None, log=print):
                 trades.append(dict(date=D.isoformat(), sym=tr.sym, setup=tr.setup, entry=round(tr.entry, 2),
                                    stop=tr.plan["stop"], target=tr.plan["target"], r=round(tr.r(), 3),
                                    max_r=round(tr.max_r, 2), exits="/".join(tr.exit_reason), day_index=k))
+        for w in watch:
+            signals.append(dict(why="WATCH", date=str(D), sym=w["sym"], gap=round(w["gap"], 1), news=w["news"][:60]))
         if k % 20 == 0:
             log(f"{D}: {len(trades)} trades so far, {data.calls if hasattr(data, 'calls') else 0} API calls")
+    run.signals = signals
     return trades, skips, diag, days
 
 
@@ -442,6 +450,7 @@ def main():
     res = score(trades, days)
     OUT.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(trades).to_csv(OUT / "trades.csv", index=False)
+    pd.DataFrame(getattr(run, "signals", [])).to_csv(OUT / "signals.csv", index=False)
     top_skips = dict(sorted(skips.items(), key=lambda kv: -kv[1])[:8])
     report = dict(run_at=dt.datetime.now(ET).isoformat(timespec="seconds"), period=[days[0].isoformat(), days[-1].isoformat()],
                   rules=T.RULES["strategy_name"], pass_marks=PASS_MARKS, result={k: v for k, v in res.items() if k != "checks"},
