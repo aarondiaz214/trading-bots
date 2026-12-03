@@ -283,8 +283,11 @@ def _tables(url):
 def nasdaq100():
     """Nasdaq-100 {symbol: sector}. Wikipedia table (any column named Ticker/Symbol), then Nasdaq.com's
     own list API, then the last good list saved in state, then a bundled fallback list."""
+    diag = []
     try:
-        for tb in _tables("https://en.wikipedia.org/wiki/Nasdaq-100"):
+        tables = _tables("https://en.wikipedia.org/wiki/Nasdaq-100")
+        diag.append("wiki tables: " + "; ".join(f"{len(t)}x{[str(c)[:12] for c in t.columns][:4]}" for t in tables)[:600])
+        for tb in tables:
             if isinstance(tb.columns, pd.MultiIndex):
                 tb.columns = [" ".join(str(x) for x in c if "Unnamed" not in str(x)).strip() for c in tb.columns]
             cols = {str(c).strip().lower(): c for c in tb.columns}
@@ -299,6 +302,7 @@ def nasdaq100():
                 return out, "wikipedia"
     except Exception as e:
         print("Nasdaq-100 from Wikipedia failed:", e)
+        diag.append(f"wiki error: {type(e).__name__}: {str(e)[:150]}")
     try:
         r = requests.get("https://api.nasdaq.com/api/quote/list-type/nasdaq100", timeout=30,
                          headers=dict(UA, Accept="application/json, text/plain, */*", Origin="https://www.nasdaq.com",
@@ -311,6 +315,8 @@ def nasdaq100():
             return out, "nasdaq.com"
     except Exception as e:
         print("Nasdaq-100 from Nasdaq.com failed:", e)
+        diag.append(f"nasdaq.com error: {type(e).__name__}: {str(e)[:150]}")
+    journal("NDX_DIAG", notes=diag)
     cached = load("ndx_cache.json", {})
     if len(cached) >= 90:
         return cached, "saved list"
