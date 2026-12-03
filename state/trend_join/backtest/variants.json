@@ -1,0 +1,182 @@
+{
+ "run_at": "2026-12-03T15:36:31-05:00",
+ "period": [
+  "2024-12-02",
+  "2026-12-02"
+ ],
+ "news_archive_start": "2026-04-01",
+ "pass_marks": {
+  "min_trades": 200,
+  "min_avg_r": 0.15,
+  "min_pf": 1.3,
+  "max_dd_r": 10.0,
+  "oos_frac": 0.3
+ },
+ "minutes": 78.6,
+ "variants": [
+  {
+   "variant": "V0 current rules",
+   "verdict": "FAIL",
+   "trades": 0,
+   "avg_r": 0.0,
+   "win": 0.0,
+   "pf": 0.0,
+   "total_r": 0.0,
+   "max_dd_r": 0.0,
+   "oos_trades": 0,
+   "oos_avg_r": 0.0,
+   "sides": {},
+   "checks": {
+    "200+ trades": false,
+    "average >= +0.15R": false,
+    "profit factor >= 1.3": false,
+    "max drawdown < 10R": false,
+    "out-of-sample average > 0R": false
+   },
+   "top_skips": {
+    "market regime against longs": 2185,
+    "relative volume": 982,
+    "last 30-min bar closed below VWAP": 350,
+    "high of day is in the latest bar": 167,
+    "room target": 83,
+    "opening range": 31
+   }
+  },
+  {
+   "variant": "V1 half size vs VWAP",
+   "verdict": "FAIL",
+   "trades": 1,
+   "avg_r": -0.573,
+   "win": 0.0,
+   "pf": 0.0,
+   "total_r": -0.6,
+   "max_dd_r": 0.0,
+   "oos_trades": 0,
+   "oos_avg_r": 0.0,
+   "sides": {
+    "long": {
+     "trades": 1,
+     "avg_r": -0.573
+    }
+   },
+   "checks": {
+    "200+ trades": false,
+    "average >= +0.15R": false,
+    "profit factor >= 1.3": false,
+    "max drawdown < 10R": true,
+    "out-of-sample average > 0R": false
+   },
+   "top_skips": {
+    "relative volume": 1699,
+    "last 30-min bar closed below VWAP": 755,
+    "market regime against longs": 700,
+    "high of day is in the latest bar": 256,
+    "room target": 126,
+    "opening range": 58
+   }
+  },
+  {
+   "variant": "V2 +RVOL 1.5x",
+   "verdict": "FAIL",
+   "trades": 4,
+   "avg_r": -0.478,
+   "win": 0.0,
+   "pf": 0.0,
+   "total_r": -1.9,
+   "max_dd_r": 1.3,
+   "oos_trades": 0,
+   "oos_avg_r": 0.0,
+   "sides": {
+    "long": {
+     "trades": 4,
+     "avg_r": -0.478
+    }
+   },
+   "checks": {
+    "200+ trades": false,
+    "average >= +0.15R": false,
+    "profit factor >= 1.3": false,
+    "max drawdown < 10R": true,
+    "out-of-sample average > 0R": false
+   },
+   "top_skips": {
+    "relative volume": 1207,
+    "last 30-min bar closed below VWAP": 1002,
+    "market regime against longs": 700,
+    "high of day is in the latest bar": 323,
+    "room target": 146,
+    "opening range": 73
+   }
+  },
+  {
+   "variant": "V3 +no stock trend filter",
+   "verdict": "FAIL",
+   "trades": 16,
+   "avg_r": -0.279,
+   "win": 0.312,
+   "pf": 0.17,
+   "total_r": -4.5,
+   "max_dd_r": 3.7,
+   "oos_trades": 5,
+   "oos_avg_r": -0.364,
+   "sides": {
+    "long": {
+     "trades": 16,
+     "avg_r": -0.279
+    }
+   },
+   "checks": {
+    "200+ trades": false,
+    "average >= +0.15R": false,
+    "profit factor >= 1.3": false,
+    "max drawdown < 10R": true,
+    "out-of-sample average > 0R": false
+   },
+   "top_skips": {
+    "market regime against longs": 2819,
+    "relative volume": 2213,
+    "last 30-min bar closed below VWAP": 2075,
+    "high of day is in the latest bar": 758,
+    "room target": 348,
+    "opening range": 147
+   }
+  },
+  {
+   "variant": "V4 +short side",
+   "verdict": "FAIL",
+   "trades": 41,
+   "avg_r": -0.001,
+   "win": 0.512,
+   "pf": 0.99,
+   "total_r": -0.0,
+   "max_dd_r": 3.1,
+   "oos_trades": 15,
+   "oos_avg_r": 0.029,
+   "sides": {
+    "long": {
+     "trades": 16,
+     "avg_r": -0.279
+    },
+    "short": {
+     "trades": 25,
+     "avg_r": 0.176
+    }
+   },
+   "checks": {
+    "200+ trades": false,
+    "average >= +0.15R": false,
+    "profit factor >= 1.3": false,
+    "max drawdown < 10R": true,
+    "out-of-sample average > 0R": true
+   },
+   "top_skips": {
+    "market regime against shorts": 5504,
+    "relative volume": 3503,
+    "last 30-min bar closed below VWAP": 2936,
+    "market regime against longs": 2819,
+    "high of day is in the latest bar": 982,
+    "room target": 432
+   }
+  }
+ ]
+}
