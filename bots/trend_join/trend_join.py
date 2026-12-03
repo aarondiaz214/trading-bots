@@ -270,35 +270,64 @@ def next_resistance(daily, above):
     return float(cands.min()) if len(cands) else math.inf
 
 
+UA = {"User-Agent": "Mozilla/5.0 (trading-bots; github.com/aarondiaz214/trading-bots)"}
+
+
+def _tables(url):
+    import io
+    r = requests.get(url, headers=UA, timeout=30)
+    r.raise_for_status()
+    return pd.read_html(io.StringIO(r.text))
+
+
 def universe_symbols():
-    syms, sectors = [], {}
+    """S&P 500 + Nasdaq-100 with GICS sectors. Wikipedia first, a GitHub dataset as backup,
+    then the last good list saved in state."""
+    sectors = {}
     try:
-        sp = pd.read_html("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies")[0]
-        for s, sec in zip(sp["Symbol"], sp["GICS Sector"]):
-            s = str(s).replace(".", "-")
-            syms.append(s)
-            sectors[s] = sec
-        for tb in pd.read_html("https://en.wikipedia.org/wiki/Nasdaq-100"):
-            if "Ticker" in tb.columns:
-                col = "GICS Sector" if "GICS Sector" in tb.columns else None
-                for i, s in enumerate(tb["Ticker"]):
-                    s = str(s).replace(".", "-")
-                    if s not in sectors:
-                        syms.append(s)
-                        sectors[s] = tb[col].iloc[i] if col else "Unknown"
-                break
-        save("universe_cache.json", sectors)
+        sp = _tables("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies")[0]
+        sectors.update({str(s).replace(".", "-"): sec for s, sec in zip(sp["Symbol"], sp["GICS Sector"])})
     except Exception as e:
-        print("universe download failed, using cache:", e)
-        sectors = load("universe_cache.json", {})
-        syms = list(sectors)
-    return syms, sectors
+        print("S&P 500 from Wikipedia failed:", e)
+        try:
+            import io
+            r = requests.get("https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv",
+                             headers=UA, timeout=30)
+            r.raise_for_status()
+            sp = pd.read_csv(io.StringIO(r.text))
+            sec_col = next(c for c in sp.columns if "Sector" in c)
+            sectors.update({str(s).replace(".", "-"): sec for s, sec in zip(sp["Symbol"], sp[sec_col])})
+        except Exception as e2:
+            print("S&P 500 backup failed:", e2)
+    try:
+        for tb in _tables("https://en.wikipedia.org/wiki/Nasdaq-100"):
+            tcol = next((c for c in tb.columns if str(c) in ("Ticker", "Symbol")), None)
+            if tcol is not None and len(tb) > 80:
+                scol = next((c for c in tb.columns if "Sector" in str(c)), None)
+                for i, s in enumerate(tb[tcol]):
+                    sectors.setdefault(str(s).replace(".", "-"), tb[scol].iloc[i] if scol is not None else "Unknown")
+                break
+    except Exception as e:
+        print("Nasdaq-100 from Wikipedia failed:", e)
+    if len(sectors) >= 400:
+        save("universe_cache.json", sectors)
+    else:
+        cached = load("universe_cache.json", {})
+        if len(cached) > len(sectors):
+            print(f"using the saved list ({len(cached)} names) instead of {len(sectors)}")
+            sectors = cached
+    return list(sectors), sectors
 
 
 # ============================================================================ jobs
 def job_nightly(ap, day):
     U = RULES["universe"]
     syms, sectors = universe_symbols()
+    if len(syms) < 100:
+        tg(f"⚠️ Trend Join v2 nightly: could not download the S&amp;P 500 / Nasdaq-100 list ({len(syms)} names). "
+           "Tomorrow's watchlist will be skipped; I'll retry on the next run.")
+        journal("NIGHTLY_FAIL", names=len(syms))
+        raise RuntimeError("universe download failed")
     daily = yf_daily(syms + ["SPY"])
     spy = daily["SPY"]["Close"]
     spy63 = float(spy.iloc[-1] / spy.iloc[-64] - 1) if len(spy) > 64 else 0.0
