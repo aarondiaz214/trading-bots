@@ -67,17 +67,36 @@ class AlpacaData:
         raise RuntimeError(f"Alpaca data {path}: retries exhausted")
 
     def bars(self, symbols, timeframe, start, end):
+        """Yahoo-style symbols in (BRK-B), Alpaca-style on the wire (BRK.B), Yahoo-style out.
+        A symbol Alpaca doesn't recognise is dropped instead of stopping the whole run."""
+        to_a = {s: s.replace("-", ".") for s in symbols}
+        back = {v: k for k, v in to_a.items()}
         out = {}
-        for i in range(0, len(symbols), 100):
-            params = dict(symbols=",".join(symbols[i:i + 100]), timeframe=timeframe, start=start.isoformat(),
+        chunks = [list(to_a.values())[i:i + 100] for i in range(0, len(to_a), 100)]
+        while chunks:
+            chunk = chunks.pop(0)
+            params = dict(symbols=",".join(chunk), timeframe=timeframe, start=start.isoformat(),
                           end=end.isoformat(), limit=10000, adjustment="split", feed="sip", sort="asc")
-            while True:
-                j = self._get("/v2/stocks/bars", params)
-                for s, rows in (j.get("bars") or {}).items():
-                    out.setdefault(s, []).extend(rows)
-                if not j.get("next_page_token"):
-                    break
-                params["page_token"] = j["next_page_token"]
+            got = {}
+            try:
+                while True:
+                    j = self._get("/v2/stocks/bars", params)
+                    for s, rows in (j.get("bars") or {}).items():
+                        got.setdefault(s, []).extend(rows)
+                    if not j.get("next_page_token"):
+                        break
+                    params["page_token"] = j["next_page_token"]
+            except RuntimeError as e:
+                bad = next((x for x in chunk if f"invalid symbol: {x}" in str(e)), None)
+                if bad is None:
+                    raise
+                print("skipping symbol Alpaca rejects:", bad)
+                chunk = [x for x in chunk if x != bad]
+                if chunk:
+                    chunks.insert(0, chunk)
+                continue
+            for s, rows in got.items():
+                out.setdefault(back.get(s, s), []).extend(rows)
         frames = {}
         for s, rows in out.items():
             df = pd.DataFrame(rows)
@@ -87,13 +106,13 @@ class AlpacaData:
         return frames
 
     def news(self, symbols, start, end):
-        out, params = {}, dict(symbols=",".join(symbols), start=start.astimezone(dt.timezone.utc).isoformat(),
+        out, params = {}, dict(symbols=",".join(x.replace("-", ".") for x in symbols), start=start.astimezone(dt.timezone.utc).isoformat(),
                                end=end.astimezone(dt.timezone.utc).isoformat(), limit=50, sort="desc")
         while True:
             j = self._get("/v1beta1/news", params)
             for n in j.get("news", []):
                 for s in n.get("symbols", []):
-                    out.setdefault(s, []).append(n.get("headline", ""))
+                    out.setdefault(s.replace(".", "-"), []).append(n.get("headline", ""))
             if not j.get("next_page_token"):
                 break
             params["page_token"] = j["next_page_token"]
