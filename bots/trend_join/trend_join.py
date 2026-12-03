@@ -767,9 +767,10 @@ def main():
     force = next((a.split("=")[1] for a in sys.argv if a.startswith("--job=")), None)
     try:
         # catch-up: if last night's prefilter is missing (first run, or GitHub skipped it), build it before the watchlist
-        pf_date = load("prefilter.json", {}).get("date")
+        pf = load("prefilter.json", {})
+        pf_date = pf.get("date")
         catch_up = (not force and cal and now.time() < dt.time(9, 10) and not ds.get("catch_up")
-                    and (not pf_date or dt.date.fromisoformat(pf_date) < ap.prev_trading_day(day)))
+                    and (not pf.get("stocks") or not pf_date or dt.date.fromisoformat(pf_date) < ap.prev_trading_day(day)))
         if catch_up:
             ds["catch_up"] = True
             job_nightly(ap, day)
