@@ -119,6 +119,18 @@ class AlpacaData:
         return out
 
 
+def news_coverage_start(data, start, end):
+    """First month in which Alpaca's archive returns AAPL/MSFT/NVDA headlines (its coverage start)."""
+    d = dt.date(start.year, start.month, 1)
+    while d <= end:
+        nxt = (d + dt.timedelta(days=32)).replace(day=1)
+        got = data.news(["AAPL", "MSFT", "NVDA"], dt.datetime.combine(d, dt.time(0), ET), dt.datetime.combine(nxt, dt.time(0), ET))
+        if got:
+            return d
+        d = nxt
+    return end
+
+
 def vix_daily(start, end):
     import yfinance as yf
     v = yf.Ticker("^VIX").history(start=start.isoformat(), end=(end + dt.timedelta(days=1)).isoformat())
@@ -233,6 +245,7 @@ def run(years=2.0, end=None, data=None, log=print):
     end = end or (dt.datetime.now(ET).date() - dt.timedelta(days=1))
     start = end - dt.timedelta(days=int(365 * years))
     warm = start - dt.timedelta(days=420)
+    diag = {}
     syms, sectors = T.universe_symbols()
     log(f"universe {len(syms)} symbols, {start} -> {end}")
     daily = data.bars(syms + ["SPY"], "1Day", dt.datetime.combine(warm, dt.time(0), ET),
@@ -244,9 +257,13 @@ def run(years=2.0, end=None, data=None, log=print):
     spy_ind = daily_indicators(spy)
     ind = {s: daily_indicators(d) for s, d in daily.items() if len(d) > 210}
     vix = vix_daily(warm, end)
+    cov = news_coverage_start(data, start, end) if hasattr(data, "news") else start
+    log(f"news archive starts {cov}; before that the catalyst rule uses the gap + premarket volume proxy")
+    diag["news_coverage_start"] = cov.isoformat()
     days = [d for d in spy.index if start <= d <= end]
     U, S, M = T.RULES["universe"], T.RULES["stocks_in_play"], T.RULES["market_filter"]
-    trades, skips, diag = [], {}, dict(days=len(days), gap_days=0, candidates=0, watch=0, orders=0)
+    trades, skips = [], {}
+    diag.update(days=len(days), gap_days=0, candidates=0, watch=0, orders=0)
     signals = []
 
     def skip(why, **kw):
@@ -298,6 +315,9 @@ def run(years=2.0, end=None, data=None, log=print):
                      prev_high=round(c["high"], 2), pre_vol=int(pre["Volume"].sum()))
                 continue
             c["news"] = (news.get(c["sym"]) or [""])[0]
+            c["news_proxy"] = D < cov
+            if c["news_proxy"]:
+                c["news"] = "(no news archive yet: gap + premarket volume used as the catalyst)"
             if S["require_catalyst"] and not c["news"]:
                 skip("no news catalyst", date=str(D), sym=c["sym"], news_syms=len(news))
                 continue
@@ -404,7 +424,7 @@ def run(years=2.0, end=None, data=None, log=print):
                 last = float(tr.bars["Close"].iloc[-1])
                 tr.exit_all(last - slip(last), "end of data")
             if tr.entry is not None:
-                trades.append(dict(date=D.isoformat(), sym=tr.sym, setup=tr.setup, entry=round(tr.entry, 2),
+                trades.append(dict(date=D.isoformat(), sym=tr.sym, setup=tr.setup, news_proxy=bool(tr.w.get("news_proxy")), entry=round(tr.entry, 2),
                                    stop=tr.plan["stop"], target=tr.plan["target"], r=round(tr.r(), 3),
                                    max_r=round(tr.max_r, 2), exits="/".join(tr.exit_reason), day_index=k))
         for w in watch:
@@ -412,6 +432,7 @@ def run(years=2.0, end=None, data=None, log=print):
         if k % 20 == 0:
             log(f"{D}: {len(trades)} trades so far, {data.calls if hasattr(data, 'calls') else 0} API calls")
     run.signals = signals
+    run.diag = diag
     return trades, skips, diag, days
 
 
@@ -450,6 +471,8 @@ def main():
     t0 = time.time()
     trades, skips, diag, days = run(years=a.years)
     res = score(trades, days)
+    verified = [t for t in trades if not t.get("news_proxy")]
+    res_v = score(verified, days) if verified else dict(trades=0, avg_r=0.0)
     OUT.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(trades).to_csv(OUT / "trades.csv", index=False)
     pd.DataFrame(getattr(run, "signals", [])).to_csv(OUT / "signals.csv", index=False)
@@ -457,7 +480,7 @@ def main():
     report = dict(run_at=dt.datetime.now(ET).isoformat(timespec="seconds"), period=[days[0].isoformat(), days[-1].isoformat()],
                   rules=T.RULES["strategy_name"], pass_marks=PASS_MARKS, result={k: v for k, v in res.items() if k != "checks"},
                   checks=res["checks"], verdict=res["verdict"], diagnostics=diag, top_skip_reasons=top_skips,
-                  minutes=round((time.time() - t0) / 60, 1),
+                  minutes=round((time.time() - t0) / 60, 1), news_verified=dict(trades=res_v["trades"], avg_r=res_v["avg_r"]),
                   biases=["today's index members (survivorship bias)", "VIX gate uses the daily open vs prior close",
                           "fills resolved on 5-minute bars, stop assumed first when a bar hits both"])
     (OUT / "report.json").write_text(json.dumps(report, indent=1, default=str))
@@ -467,6 +490,8 @@ def main():
              f"Out-of-sample (last 30%): {res['oos_trades']} trades, avg {res['oos_avg_r']:+.2f}R"]
     for k, ok in res["checks"].items():
         lines.append(f"{'✅' if ok else '❌'} {k}")
+    lines.append(f"News archive from {diag.get('news_coverage_start')}: {res_v['trades']} trades with a verified news catalyst "
+                 f"(avg {res_v['avg_r']:+.2f}R); earlier trades use the gap + volume stand-in.")
     lines.append("Most common reasons a setup was skipped: " + ", ".join(f"{k} {v}" for k, v in list(top_skips.items())[:5]))
     lines.append("Paper trading continues either way; real money only after a PASS plus 8 weeks of paper results. "
                  "Not financial advice.")
