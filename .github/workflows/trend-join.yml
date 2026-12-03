@@ -4,7 +4,7 @@ on:
     - cron: "4,14,24,34,44,54 13-21 * * 1-5"
     - cron: "14,44 23 * * 1-5"
   push:
-    paths: [".github/run-now/trend-join-test"]   # touching this file runs a connection test
+    paths: [".github/run-now/**"]   # touching trend-join-test runs a connection test, trend-join-nightly rebuilds the prefilter
   workflow_dispatch:
     inputs:
       mode:
@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -38,7 +40,9 @@ jobs:
         run: |
           ARG=""
           [ "${{ inputs.mode }}" = "test" ] && ARG="--test"
-          [ "${{ github.event_name }}" = "push" ] && ARG="--test"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            git diff --name-only HEAD~1 HEAD | grep -q trend-join-nightly && ARG="--job=nightly" || ARG="--test"
+          fi
           [ "${{ inputs.mode }}" = "force" ] && ARG="--job=nightly"
           python bots/trend_join/trend_join.py $ARG
       - name: Save memory
