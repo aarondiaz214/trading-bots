@@ -1,0 +1,97 @@
+{
+  "strategy_name": "Trend Join Long v2",
+  "direction": "long_only",
+  "mode": "paper",
+  "broker": "alpaca_paper",
+  "cycle": {
+    "interval_minutes": 30,
+    "nightly_after_et": "18:00",
+    "premarket_scan_et": "09:15",
+    "first_cycle_et": "10:05",
+    "last_entry_cycle_et": "14:05",
+    "last_cycle_et": "15:35",
+    "flatten_minutes_before_close": 15,
+    "reconcile_minutes_before_close": 5,
+    "slot_window_minutes": 25,
+    "entry_order_expires_minutes": 30
+  },
+  "market_filter": {
+    "spy_above_sma_days": 50,
+    "spy_above_vwap": true,
+    "vix_max": 25,
+    "vix_max_daily_change_pct": 10
+  },
+  "universe": {
+    "indexes": [
+      "S&P 500",
+      "Nasdaq-100"
+    ],
+    "min_price_usd": 10,
+    "max_price_usd": 500,
+    "min_avg_volume": 1000000,
+    "min_atr_pct": 2.0
+  },
+  "stocks_in_play": {
+    "min_gap_pct": 3.0,
+    "hold_above_prior_day_high": true,
+    "min_premarket_volume": 100000,
+    "require_catalyst": true,
+    "if_news_unavailable": "skip"
+  },
+  "trend": {
+    "close_above_sma": [
+      50,
+      200
+    ],
+    "sma50_above_sma200": true
+  },
+  "leadership": {
+    "rank_by": "3m_return_vs_spy",
+    "keep_top": 8,
+    "max_per_sector": 2
+  },
+  "setups": {
+    "A_opening_range_breakout": {
+      "cycle_et": "10:05",
+      "max_range_atr_mult": 0.6,
+      "trigger_offset_atr_mult": 0.05,
+      "limit_offset_atr_mult": 0.1,
+      "target": "min(day_low + 1.2 * ATR, next_daily_resistance)"
+    },
+    "B_vwap_pullback": {
+      "first_cycle_et": "10:35",
+      "last_cycle_et": "14:05",
+      "target": "min(day_low + 1.2 * ATR, next_daily_resistance), must be above high of day"
+    },
+    "min_relative_volume": 2.0,
+    "relative_volume_lookback_days": 14,
+    "target_atr_mult_from_day_low": 1.2
+  },
+  "edge_checks": {
+    "max_stop_atr_mult": 0.5,
+    "min_reward_risk": 2.0
+  },
+  "risk": {
+    "risk_per_trade_pct": 0.5,
+    "max_position_pct": 25,
+    "max_open_trades": 3,
+    "daily_loss_limit_r": -2.0,
+    "giveback_brake_pct_of_morning_profit": 30
+  },
+  "exits": {
+    "scale_out_r": [
+      1.0,
+      2.0
+    ],
+    "move_stop_to_breakeven_after_r": 1.0,
+    "trail_last_third": "max(vwap, last_30m_bar_low)",
+    "time_stop_minutes": 60,
+    "time_stop_min_r": 0.5,
+    "stop_limit_offset_atr_mult": 0.1
+  },
+  "telegram": {
+    "bot_username": "trend_join_v2_aaron_bot",
+    "token_env": "TREND_JOIN_V2_BOT_TOKEN",
+    "chat_id_env": "TELEGRAM_CHAT_ID"
+  }
+}

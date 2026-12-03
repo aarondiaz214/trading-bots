@@ -1,2 +1,35 @@
 # trading-bots
-Aaron's alert and paper-trading bots on GitHub Actions (Potter x Fourier, Swing-Reversal QUBO, ETN, HUBB, Trend Join v2). Educational, not financial advice.
+
+Aaron's bots, running on GitHub Actions. No Mac, Terminal, Colab tab or IB Gateway needed.
+Each bot has its **own** Telegram bot and secret, and never posts to another strategy's bot.
+Alert and paper-trading tools for education only. Not financial advice.
+
+| Bot | What it does | When (Central time, trading days) | Alerts |
+| --- | --- | --- | --- |
+| **Potter × Fourier** (`bots/potter`) | ITM directional option scan + options market update with chart and thesis | 8:30 AM, then hourly to 3:00 PM | @potter_and_fourier_bot |
+| **Swing-Reversal × QUBO v6** (`bots/swing_qubo`) | Debit-spread swing scan + paper exits, no repeats | every 45 min while open | @swing_reversal_qubo_bot |
+| **ETN** (`bots/etn`) | Natenberg × QML-Fourier volatility scan, DO / DUNNO / DON'T board | every 15 min while open | ntfy.sh/aarondiaz |
+| **HUBB v3** (`bots/hubb`) | Fourier × Black-Scholes staged scan; sends contracts that pass every automatic gate | 9:00 AM and 12:30 PM | HUBB bot |
+| **Trend Join v2** (`bots/trend_join`) | Gap-and-go day trades on **Alpaca paper** (rules in `rules.json`) | watchlist 8:15, cycles 9:05-2:35, flat 2:45, prefilter 5 PM | @trend_join_v2_aaron_bot |
+
+## Secrets (Settings → Secrets and variables → Actions)
+| Name | Used by |
+| --- | --- |
+| `TELEGRAM_CHAT_ID` | all Telegram bots (your own chat) |
+| `POTTER_BOT_TOKEN` | Potter × Fourier |
+| `SWING_QUBO_BOT_TOKEN` | Swing-Reversal × QUBO |
+| `HUBB_BOT_TOKEN` (+ variable `HUBB_BOT_USERNAME`) | HUBB |
+| `TREND_JOIN_V2_BOT_TOKEN`, `ALPACA_API_KEY`, `ALPACA_SECRET_KEY` | Trend Join v2 (paper keys only; the bot refuses any non-paper endpoint) |
+
+## How it works
+- Each workflow in `.github/workflows` starts on a schedule; the bot decides whether a job is due
+  (GitHub schedules can start late), so a run that isn't due exits in seconds.
+- Each bot's memory (no-repeat logs, paper positions, journals) lives in `state/<bot>` and is committed back after every run.
+- **Run one by hand:** Actions tab → pick the bot → *Run workflow* → `test` (Telegram test message) or `force` (scan now).
+- Source notebooks are in `colab/` for reference; the code in `bots/` is what runs.
+
+## Honest limits
+- Data is Yahoo Finance (delayed). Check live quotes before any trade.
+- GitHub can delay or skip scheduled runs when it's busy. Trend Join retries the close-out on every run
+  from 15 minutes before the close, and every entry carries its stop at Alpaca.
+- Trend Join v2 is unproven (no backtest PASS yet). It trades a paper account only.

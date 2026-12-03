@@ -1,0 +1,41 @@
+name: HUBB Options Scanner (alerts)
+on:
+  schedule:
+    - cron: "12,42 14-19 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "normal = scheduled behaviour, test = send a Telegram test message, force = run a full scan now (Trend Join: rebuild the nightly prefilter)"
+        default: normal
+        type: choice
+        options: [normal, test, force]
+permissions:
+  contents: write
+concurrency:
+  group: hubb
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Run
+        env:
+          BOT_STATE_DIR: ${{ github.workspace }}/state/hubb
+          HUBB_BOT_TOKEN: ${{ secrets.HUBB_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HUBB_BOT_USERNAME: ${{ vars.HUBB_BOT_USERNAME }}
+        run: |
+          ARG=""
+          [ "${{ inputs.mode }}" = "test" ] && ARG="--test"
+          [ "${{ inputs.mode }}" = "force" ] && ARG="--force"
+          python bots/hubb/run_scan.py $ARG
+      - name: Save memory
+        if: always()
+        run: bash scripts/commit_state.sh state/hubb

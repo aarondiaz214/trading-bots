@@ -1,0 +1,43 @@
+name: Trend Join v2 (Alpaca paper)
+on:
+  schedule:
+    - cron: "4,14,24,34,44,54 13-21 * * 1-5"
+    - cron: "14,44 23 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "normal = scheduled behaviour, test = send a Telegram test message, force = run a full scan now (Trend Join: rebuild the nightly prefilter)"
+        default: normal
+        type: choice
+        options: [normal, test, force]
+permissions:
+  contents: write
+concurrency:
+  group: trend-join
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Run
+        env:
+          BOT_STATE_DIR: ${{ github.workspace }}/state/trend_join
+          TREND_JOIN_V2_BOT_TOKEN: ${{ secrets.TREND_JOIN_V2_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: |
+          ARG=""
+          [ "${{ inputs.mode }}" = "test" ] && ARG="--test"
+          [ "${{ inputs.mode }}" = "force" ] && ARG="--job=nightly"
+          python bots/trend_join/trend_join.py $ARG
+      - name: Save memory
+        if: always()
+        run: bash scripts/commit_state.sh state/trend_join
