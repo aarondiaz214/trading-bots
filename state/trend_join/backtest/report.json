@@ -1,8 +1,8 @@
 {
- "run_at": "2026-12-03T02:36:05-05:00",
+ "run_at": "2026-12-05T17:18:15-05:00",
  "period": [
-  "2024-12-02",
-  "2026-12-02"
+  "2024-12-04",
+  "2026-12-04"
  ],
  "rules": "Trend Join Long v2",
  "pass_marks": {
@@ -34,22 +34,22 @@
  "diagnostics": {
   "news_coverage_start": "2026-04-01",
   "days": 502,
-  "gap_days": 312,
-  "candidates": 998,
-  "watch": 457,
+  "gap_days": 313,
+  "candidates": 999,
+  "watch": 455,
   "orders": 1
  },
  "top_skip_reasons": {
-  "market gate closed": 1161,
-  "relative volume < 2x": 992,
-  "premarket gap/volume": 366,
-  "last 30-min bar closed below VWAP": 350,
+  "market gate closed": 1168,
+  "relative volume < 2x": 985,
+  "premarket gap/volume": 367,
+  "last 30-min bar closed below VWAP": 341,
   "high of day is in the latest bar": 170,
-  "no news catalyst": 102,
+  "no news catalyst": 104,
   "sector cap": 56,
   "room target 138.70 is not above the high of day 145.45": 7
  },
- "minutes": 13.8,
+ "minutes": 22.1,
  "news_verified": {
   "trades": 0,
   "avg_r": 0.0
