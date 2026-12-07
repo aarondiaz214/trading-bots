@@ -4,8 +4,9 @@ name: Memecoin Flow Scanner (alerts)
 # get a full alert with chart, thesis, risks and research links. Alert only: it never trades.
 #
 # Reliability: one run keeps itself alive for ~5.6 hours, saving its memory (state/memecoin_flow)
-# at every status message and after every alert. The schedule below only has to restart it; while a run
-# is alive, new scheduled runs wait in the queue and take over when it finishes.
+# at every status message and after every alert. When a normal run finishes it starts the next one itself
+# (workflow_dispatch with GITHUB_TOKEN), so it runs 24/7 even if GitHub's schedule never fires. The schedule
+# stays as a backup. To stop the bot: cancel the running run (a cancelled run does not start another).
 on:
   schedule:
     - cron: "*/15 * * * *"
@@ -18,6 +19,7 @@ on:
         options: [normal, once, test, dry]
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: memecoin-flow
   cancel-in-progress: false
@@ -50,3 +52,8 @@ jobs:
       - name: Save memory
         if: always()
         run: bash scripts/commit_state.sh state/memecoin_flow
+      - name: Start the next run
+        if: ${{ !cancelled() && (inputs.mode || 'normal') == 'normal' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run memecoin-flow.yml --ref main -f mode=normal
