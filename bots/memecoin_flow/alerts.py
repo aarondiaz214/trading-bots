@@ -129,6 +129,32 @@ def make_chart(rows: list[list[float]], m: dict, minutes: int) -> bytes | None:
     return buf.getvalue()
 
 
+def build_status(rep: dict, cfg: dict, next_scan: float | None) -> str:
+    """The every-15-minutes heartbeat: sent whether or not a coin passed."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    ct = ZoneInfo("America/Chicago")
+    when = datetime.fromtimestamp(rep["time"], ct).strftime("%-I:%M %p CT")
+    e = html.escape
+    n = len(rep["alerts"])
+    head = (f"✅ <b>{n} coin{'s' if n != 1 else ''} passed: alert{'s' if n != 1 else ''} sent above</b>"
+            if n else "⏸ <b>No coin passed every check this scan</b>")
+    lines = [f"🔎 <b>Memecoin scan · {when}</b>", head,
+             f"Scanned {rep['with_pairs']} graduated coins · market pass {rep['market_pass']} · "
+             f"safety pass {rep['safety_pass']} · alert score ≥ {cfg['scoring']['min_alert_score']}"]
+    if rep.get("near"):
+        lines += ["", "<b>Closest right now</b>"]
+        for x in rep["near"][:4]:
+            link = f"https://dexscreener.com/solana/{x['pair']}"
+            lines.append(f'• <a href="{e(link, quote=True)}">${e(x["symbol"])}</a> MC {money(x["fdv"])} · '
+                         f'liq {money(x["liq"])} · 1h {x["pc_h1"]:+.0f}%\n   ↳ {e(x["why"])}')
+    if rep.get("api_errors"):
+        lines.append(f"\n⚠️ {len(rep['api_errors'])} data source error(s) this scan; results may be partial.")
+    if next_scan:
+        lines.append(f"\nNext scan {datetime.fromtimestamp(next_scan, ct).strftime('%-I:%M %p CT')}")
+    return "\n".join(lines)
+
+
 class Telegram:
     def __init__(self, token: str | None = None, chat_id: str | None = None):
         self.token = token or os.getenv("MEMECOIN_FLOW_BOT_TOKEN")
