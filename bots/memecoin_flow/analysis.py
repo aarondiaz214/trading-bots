@@ -73,7 +73,7 @@ def market_metrics(pair: dict, now: float | None = None) -> dict:
         "boosts": int(f((pair.get("boosts") or {}).get("active"))),
         "buyers_h1": None,   # filled from GeckoTerminal when available
         "sellers_h1": None,
-        "lane": "Final Stretch" if pair.get("dexId") == "pumpfun" else "Just Migrated",
+        "lane": "Launch" if pair.get("dexId") == "pumpfun" else "Just Migrated",
     }
 
 
@@ -224,8 +224,8 @@ def score(m: dict, s: dict, cfg: dict) -> tuple[int, dict]:
 
 def tier(m: dict) -> str:
     """Early Bird lane first; the Blueprint's DexScreener tiers once a coin is bigger."""
-    if m.get("lane") == "Final Stretch":
-        return "Early Bird · Final Stretch (still on pump.fun curve)"
+    if m.get("lane") == "Launch":
+        return "Launch Scalp · on the pump.fun curve"
     if m["fdv"] < 100e3 or m["age_h"] < 1:
         return "Early Bird · Just Migrated"
     age = m["age_h"]
@@ -252,7 +252,7 @@ def money(x: float) -> str:
 def thesis(m: dict, s: dict, cfg: dict) -> dict:
     why = [
         (f"Still on the pump.fun curve at {money(m['fdv'])} market cap, {m['age_h']*60:.0f} min old, "
-         if m.get("lane") == "Final Stretch" else
+         if m.get("lane") == "Launch" else
          f"Migrated to {m['dex']} {m['age_h']*60:.0f} min ago at {money(m['fdv'])} market cap, ")
         + f"trading {money(m['vol_h1'])} in the last hour ({m['vol_h1']/max(m['liq'],1):.1f}x its liquidity).",
         f"{m['buys_h1']} buys vs {m['sells_h1']} sells in 1h"
@@ -277,10 +277,20 @@ def thesis(m: dict, s: dict, cfg: dict) -> dict:
         risks.append(f"RugCheck warning: {w}.")
     if s["flagged_insiders"]:
         risks.append(f"{s['flagged_insiders']} top holders flagged as insiders.")
-    if m.get("lane") == "Final Stretch":
-        risks.append("Not graduated yet: if buying dries up before graduation, the coin can stall and bleed.")
+    if m.get("lane") == "Launch":
+        risks.append("Minutes-old coin: most launches go to zero. This is a scalp, not a hold.")
     if not risks:
         risks.append("No automatic red flags, which does not mean safe. Every memecoin can go to zero.")
-    invalid = (f"Walk away if liquidity falls below {money(m['liq']*0.75)} (-25%), price loses 30% from "
-               f"${m['price_usd']:.8f}, or sells overtake buys on the 1h.")
+    sp = cfg.get("scalp")
+    if sp:
+        p0 = m["price_usd"]
+        invalid = (f"Scalp plan from the alert price ${p0:.8f}: sell half at +{sp['take_profit_1_pct']}% "
+                   f"(${p0*(1+sp['take_profit_1_pct']/100):.8f}), the rest at +{sp['take_profit_2_pct']}% "
+                   f"(${p0*(1+sp['take_profit_2_pct']/100):.8f}); stop at -{sp['stop_loss_pct']}% "
+                   f"(${p0*(1-sp['stop_loss_pct']/100):.8f}); out after {sp['time_stop_minutes']} min no matter what. "
+                   f"By the time you see this the price has moved: skip it if it's already up more than "
+                   f"{sp['max_chase_pct']}% from the alert price.")
+    else:
+        invalid = (f"Walk away if liquidity falls below {money(m['liq']*0.75)} (-25%), price loses 30% from "
+                   f"${m['price_usd']:.8f}, or sells overtake buys on the 1h.")
     return {"why": why, "risks": risks, "invalidation": invalid}

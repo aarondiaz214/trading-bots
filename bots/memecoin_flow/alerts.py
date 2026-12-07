@@ -51,7 +51,7 @@ def research_links(m: dict) -> list[tuple[str, list[tuple[str, str]]]]:
 def build_message(m: dict, s: dict, sc: int, parts: dict, tier_name: str, th: dict, risk_rule: str) -> str:
     e = html.escape
     lines = [
-        f"🐣 <b>EARLY BIRD ALERT · ${e(m['symbol'])}</b>  ({e(m['name'])})",
+        f"⚡ <b>LAUNCH SCALP · ${e(m['symbol'])}</b>  ({e(m['name'])})",
         f"Score <b>{sc}/100</b> · {e(tier_name)}",
         "",
         f"<b>Price</b> ${m['price_usd']:.8f} | <b>MC/FDV</b> {money(m['fdv'])} | <b>Liq</b> {money(m['liq'])}",
@@ -66,7 +66,7 @@ def build_message(m: dict, s: dict, sc: int, parts: dict, tier_name: str, th: di
         "<b>Risks</b>",
         *[f"• {e(x)}" for x in th["risks"]],
         "",
-        f"<b>Invalidation</b>: {e(th['invalidation'])}",
+        f"<b>Plan</b>: {e(th['invalidation'])}",
         "",
         "<b>Before you buy (manual checks)</b>",
         "1. InsightX/Bubblemaps: no big cluster of linked wallets",
@@ -140,9 +140,10 @@ def build_status(rep: dict, cfg: dict, next_scan: float | None) -> str:
     scans = rep.get("window_scans", 1)
     head = (f"✅ <b>{n} coin{'s' if n != 1 else ''} passed: alert{'s' if n != 1 else ''} sent above</b>"
             if n else f"⏸ <b>No coin passed every check in the last {scans} scan{'s' if scans != 1 else ''}</b>")
-    lines = [f"🐣 <b>Early Bird status · {when}</b>", head,
-             f"Latest scan: {rep['with_pairs']} coins ({rep.get('lanes', {}).get('Final Stretch', 0)} Final Stretch, "
-             f"{rep.get('lanes', {}).get('Just Migrated', 0)} Just Migrated) · market pass {rep['market_pass']} · "
+    lines = [f"⚡ <b>Launch Scalp status · {when}</b>", head,
+             f"Watching {rep.get('watchlist', 0)} launches from the last {cfg['discovery'].get('watch_minutes', 0)} min",
+             f"Latest scan: {rep['with_pairs']} coins ({rep.get('lanes', {}).get('Launch', 0)} on the pump.fun curve, "
+             f"{rep.get('lanes', {}).get('Just Migrated', 0)} migrated) · market pass {rep['market_pass']} · "
              f"safety pass {rep['safety_pass']} · alert score ≥ {cfg['scoring']['min_alert_score']}"]
     if rep.get("near"):
         lines += ["", "<b>Closest right now</b>"]

@@ -24,6 +24,10 @@ from .analysis import (buyers_gate, market_gate, market_metrics, parse_rugcheck,
 
 HERE = Path(__file__).parent
 # Repo convention: memory lives in state/<bot> (BOT_STATE_DIR), committed back by scripts/commit_state.sh
+# Launch watchlist: every pump.fun launch seen in the new-pools feed, re-checked each scan for
+# discovery.watch_minutes. It lives in memory for the whole ~5.6 h GitHub run.
+WATCH: dict[str, float] = {}
+
 STATE_DIR = Path(os.environ.get("BOT_STATE_DIR") or HERE.parent.parent / "state" / "memecoin_flow")
 STATE = STATE_DIR / "seen.json"
 LAST_RUN = STATE_DIR / "last_run.json"
@@ -36,12 +40,19 @@ def load_json(p: Path, default):
         return default
 
 
-def discover(http: src.Http, cfg: dict) -> tuple[dict[str, dict], dict[str, set]]:
+def discover(http: src.Http, cfg: dict, now: float | None = None) -> tuple[dict[str, dict], dict[str, set]]:
     d = cfg["discovery"]
+    now = now or time.time()
     gt_info: dict[str, dict] = {}
     for dex, pages in d["geckoterminal_dex_pages"].items():
         for rec in src.gt_dex_pools(http, dex, pages):
             gt_info.setdefault(rec["mint"], rec)
+    for rec in src.gt_new_pools(http, d.get("geckoterminal_new_pool_pages", 0), d.get("new_pool_dexes", [])):
+        gt_info.setdefault(rec["mint"], rec)
+        WATCH.setdefault(rec["mint"], now)
+    keep = d.get("watch_minutes", 0) * 60
+    for mint in [m for m, t in WATCH.items() if now - t > keep]:
+        del WATCH[mint]
     for rec in src.gt_trending(http, d["geckoterminal_trending_pages"]):
         gt_info.setdefault(rec["mint"], rec)
     ds_tags = src.ds_latest_mints(http, d["use_dexscreener_profiles"], d["use_dexscreener_boosts"])
@@ -54,11 +65,11 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
     cooldown = cfg["run"]["realert_cooldown_hours"] * 3600
     seen = {k: v for k, v in seen.items() if now - v < 7 * 86400}  # keep the file small
 
-    gt_info, ds_tags = discover(http, cfg)
-    universe = list(dict.fromkeys(list(gt_info) + list(ds_tags)))
+    gt_info, ds_tags = discover(http, cfg, now)
+    universe = list(dict.fromkeys(list(gt_info) + list(ds_tags) + list(WATCH)))
     pairs = src.ds_best_pairs(http, universe, cfg["discovery"]["allowed_dexscreener_dex_ids"])
 
-    report = {"time": int(now), "universe": len(universe), "with_pairs": len(pairs),
+    report = {"time": int(now), "universe": len(universe), "watchlist": len(WATCH), "with_pairs": len(pairs),
               "market_pass": 0, "safety_pass": 0, "alerts": [], "rejects": {}, "near": [], "lanes": {}}
 
     def near(m, rank, why, sc=None):
@@ -66,10 +77,25 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
         report["near"].append({"symbol": m["symbol"], "pair": m["pair"], "rank": rank, "why": why, "score": sc,
                                "fdv": m["fdv"], "liq": m["liq"], "vol_h1": m["vol_h1"], "pc_h1": m["pc_h1"]})
 
-    # 1) market gates
+    # 1) market gates. Curve coins have no DexScreener liquidity: fetch live curve reserve + buyers
+    #    from GeckoTerminal (30 pools per call) for the ones already inside the market-cap/activity band.
+    g_ = cfg["market_gates"]
+    live: dict[str, dict] = {}
+    need = [p["pairAddress"] for p in pairs.values()
+            if p.get("dexId") == "pumpfun" and not (p.get("liquidity") or {}).get("usd")
+            and g_["min_fdv_usd"] <= float(p.get("fdv") or p.get("marketCap") or 0) <= g_["max_fdv_usd"]
+            and float(((p.get("volume") or {}).get("h1")) or 0) >= g_["min_volume_h1_usd"]]
+    if need:
+        live = src.gt_pools_multi(http, need[: cfg["run"].get("max_live_curve_checks", 90)])
+    report["curve_checked"] = len(live)
     finalists = []
     for mint, pair in pairs.items():
         m = market_metrics(pair, now)
+        lv = live.get(m["pair"])
+        if lv:
+            m["liq"] = lv.get("reserve_usd") or 0.0
+            m["fdv_liq"] = m["fdv"] / m["liq"] if m["liq"] else 999.0
+            m["buyers_h1"], m["sellers_h1"] = lv["buyers_h1"], lv["sellers_h1"]
         m["ds_profile"] = "profile" in ds_tags.get(mint, set())
         g = gt_info.get(mint)
         if g and g.get("pool") == m["pair"]:
@@ -95,7 +121,7 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
     for m in finalists[: cfg["run"]["max_safety_checks_per_run"]]:
         if now - seen.get(m["mint"], 0) < cooldown:
             continue
-        if m["buyers_h1"] is None and m["pair"] and m["lane"] != "Final Stretch":
+        if m["buyers_h1"] is None and m["pair"]:
             gp = src.gt_pool(http, m["pair"])
             if gp:
                 m["buyers_h1"], m["sellers_h1"] = gp["buyers_h1"], gp["sellers_h1"]

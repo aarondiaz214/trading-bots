@@ -111,6 +111,30 @@ def gt_dex_pools(http: Http, dex: str, pages: int) -> list[dict]:
     return out
 
 
+def gt_new_pools(http: Http, pages: int, dexes: list[str]) -> list[dict]:
+    """Newest Solana pools (all DEXes), kept only for the given dex ids, e.g. brand-new pump.fun launches."""
+    out = []
+    for p in range(1, pages + 1):
+        js = http.get_json(f"{GT}/networks/solana/new_pools", {"page": p})
+        for item in (js or {}).get("data") or []:
+            rec = _gt_pool_record(item)
+            if rec and (not dexes or rec["gt_dex"] in dexes):
+                out.append(rec)
+    return out
+
+
+def gt_pools_multi(http: Http, pools: list[str]) -> dict[str, dict]:
+    """Current reserve (curve liquidity) and unique buyers for up to 30 pools per request."""
+    out: dict[str, dict] = {}
+    for i in range(0, len(pools), 30):
+        js = http.get_json(f"{GT}/networks/solana/pools/multi/{','.join(pools[i:i + 30])}")
+        for item in (js or {}).get("data") or []:
+            rec = _gt_pool_record(item)
+            if rec and rec.get("pool"):
+                out[rec["pool"]] = rec
+    return out
+
+
 def gt_trending(http: Http, pages: int) -> list[dict]:
     out = []
     for p in range(1, pages + 1):
