@@ -1,0 +1,150 @@
+"""Offline tests: fake API responses for 5 coins, one of which should alert.
+
+Run from the repo root:  python -m unittest memecoin_flow.tests.test_offline -v
+Regenerate the CLI demo fixture:  python -m memecoin_flow.tests.test_offline make
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from memecoin_flow import scanner, sources
+from memecoin_flow.alerts import Telegram, make_chart
+from memecoin_flow.analysis import market_metrics
+
+FIX = Path(__file__).parent / "fixtures" / "sample.json"
+NOW = 1_796_000_000.0
+SOL = "So11111111111111111111111111111111111111112"
+
+
+def addr(tag: str) -> str:
+    return (tag + "x" * 44)[:44]
+
+
+COINS = {
+    #  name     dex        age_h  liq     fdv      vol_h1  vol_h6  buys sells pc_h1  rug-profile
+    "GOOD":    ("pumpswap", 3.0, 60000, 600000, 150000, 400000, 900, 600, 65, "clean"),
+    "MINTY":   ("pumpswap", 5.0, 50000, 400000, 90000, 200000, 500, 400, 30, "mint"),
+    "THIN":    ("pumpswap", 2.0, 6000, 90000, 30000, 60000, 300, 200, 20, "clean"),
+    "CURVE":   ("pumpfun", 0.5, 20000, 50000, 80000, 90000, 600, 300, 90, "clean"),
+    "CLUSTER": ("raydium", 10.0, 80000, 900000, 120000, 300000, 700, 500, 40, "whale"),
+}
+
+
+def pair_obj(sym, dex, age_h, liq, fdv, v1, v6, buys, sells, pc1, now):
+    return {
+        "chainId": "solana", "dexId": dex, "pairAddress": addr("POOL" + sym),
+        "baseToken": {"address": addr("MINT" + sym), "name": sym.title() + " Coin", "symbol": sym},
+        "quoteToken": {"address": SOL, "symbol": "SOL"},
+        "priceUsd": str(fdv / 1e9), "fdv": fdv, "marketCap": fdv,
+        "liquidity": {"usd": liq}, "pairCreatedAt": int((now - age_h * 3600) * 1000),
+        "volume": {"m5": v1 / 10, "h1": v1, "h6": v6, "h24": v6 * 1.3},
+        "txns": {"m5": {"buys": buys // 10, "sells": sells // 12}, "h1": {"buys": buys, "sells": sells}},
+        "priceChange": {"m5": 4, "h1": pc1, "h6": pc1 * 1.5},
+        "info": {"websites": [{"url": "https://example.org"}],
+                 "socials": [{"platform": "twitter", "handle": sym.lower() + "coin"},
+                             {"platform": "telegram", "handle": sym.lower()}]},
+    }
+
+
+def rug_obj(sym, profile):
+    pool, vault = addr("POOL" + sym), addr("VAULT" + sym)
+    holders = [{"address": vault, "owner": pool, "pct": 20.0, "insider": False}]
+    pcts = [3, 2.5, 2, 1.8, 1.6, 1.4, 1.2, 1.1, 1.0, 0.9, 0.8]
+    if profile == "whale":
+        pcts = [25] + pcts
+    holders += [{"address": addr(f"H{i}{sym}"), "owner": addr(f"O{i}{sym}"), "pct": p, "insider": False}
+                for i, p in enumerate(pcts)]
+    return {
+        "mint": addr("MINT" + sym),
+        "token": {"supply": 1_000_000_000_000_000, "mintAuthority": addr("AUTH") if profile == "mint" else None,
+                  "freezeAuthority": None},
+        "mintAuthority": addr("AUTH") if profile == "mint" else None, "freezeAuthority": None,
+        "creatorBalance": 0, "rugged": False, "score_normalised": 12, "graphInsidersDetected": 2,
+        "risks": [{"name": "Low amount of LP Providers", "level": "warn", "score": 400}],
+        "topHolders": holders,
+        "markets": [{"pubkey": pool, "liquidityAAccount": vault, "lp": {"lpLockedPct": 100.0}}],
+        "totalHolders": 1800,
+    }
+
+
+def build_fixture(now: float) -> dict:
+    gt_items, pairs, data = [], [], {}
+    for sym, (dex, age, liq, fdv, v1, v6, b, s, pc1, prof) in COINS.items():
+        pairs.append(pair_obj(sym, dex, age, liq, fdv, v1, v6, b, s, pc1, now))
+        gt_items.append({"attributes": {"address": addr("POOL" + sym),
+                                        "transactions": {"h1": {"buyers": 420 if sym == "GOOD" else 150,
+                                                                "sellers": 200}}},
+                         "relationships": {"base_token": {"data": {"id": "solana_" + addr("MINT" + sym)}},
+                                           "dex": {"data": {"id": "pumpswap"}}}})
+        data[f"rugcheck.xyz/v1/tokens/{addr('MINT' + sym)}/report"] = rug_obj(sym, prof)
+    # candles first: their URL also contains the pool path
+    t0 = int(now) - 96 * 300
+    data[f"pools/{addr('POOLGOOD')}/ohlcv/minute"] = {"data": {"attributes": {"ohlcv_list": [
+        [t0 + i * 300, p := 0.0004 * (1 + 0.6 * i / 96 + 0.05 * math.sin(i / 4)), p * 1.03, p * 0.97, p * 1.01, 2000 + 40 * i]
+        for i in range(96)]}}}
+    data["dexes/pumpswap/pools"] = {"data": gt_items}
+    data["trending_pools"] = {"data": []}
+    data["token-profiles/latest/v1"] = [{"chainId": "solana", "tokenAddress": addr("MINTGOOD")}]
+    data["token-boosts/latest/v1"] = []
+    data["/tokens/v1/solana/"] = pairs
+    return data
+
+
+class FlowScannerTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        fx = Path(self.tmp.name) / "fx.json"
+        fx.write_text(json.dumps(build_fixture(NOW)))
+        self.http = sources.FixtureHttp(fx)
+        self.cfg = json.loads((Path(scanner.__file__).parent / "config.json").read_text())
+        # keep the real state folder untouched
+        self.p1 = mock.patch.object(scanner, "STATE", Path(self.tmp.name) / "seen.json")
+        self.p2 = mock.patch.object(scanner, "LAST_RUN", Path(self.tmp.name) / "last.json")
+        self.p1.start(); self.p2.start()
+
+    def tearDown(self):
+        self.p1.stop(); self.p2.stop(); self.tmp.cleanup()
+
+    def test_only_good_coin_alerts(self):
+        rep = scanner.run(self.cfg, self.http, Telegram(token="", chat_id=""), dry=True, now=NOW)
+        self.assertEqual([a["symbol"] for a in rep["alerts"]], ["GOOD"])
+        self.assertNotIn("CURVE", rep["rejects"])          # bonding curve never reaches the gates
+        self.assertIn("mint authority still active", rep["rejects"]["MINTY"])
+        self.assertTrue(any("liquidity" in r for r in rep["rejects"]["THIN"]))
+        self.assertTrue(any("one wallet holds" in r for r in rep["rejects"]["CLUSTER"]))
+        self.assertGreaterEqual(rep["alerts"][0]["score"], 65)
+
+    def test_pool_vault_is_not_counted_as_a_whale(self):
+        from memecoin_flow.analysis import parse_rugcheck
+        s = parse_rugcheck(rug_obj("GOOD", "clean"))
+        self.assertLess(s["top10_pct"], 20)                # the 20% pool vault is excluded
+        self.assertEqual(s["lp_locked_pct"], 100.0)
+
+    def test_cooldown_blocks_repeat_alert(self):
+        tg = Telegram(token="", chat_id="")
+        first = scanner.run(self.cfg, self.http, tg, dry=False, now=NOW)   # saves state (patched path)
+        second = scanner.run(self.cfg, self.http, tg, dry=False, now=NOW + 600)
+        self.assertEqual(len(first["alerts"]), 1)
+        self.assertEqual(len(second["alerts"]), 0)
+
+    def test_chart_renders(self):
+        rows = self.http.get_json(f"x/pools/{addr('POOLGOOD')}/ohlcv/minute")["data"]["attributes"]["ohlcv_list"]
+        m = market_metrics(build_fixture(NOW)["/tokens/v1/solana/"][0], NOW)
+        png = make_chart(rows, m, 5)
+        self.assertTrue(png and png[:4] == b"\x89PNG")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "make":
+        FIX.parent.mkdir(parents=True, exist_ok=True)
+        FIX.write_text(json.dumps(build_fixture(time.time()), indent=1))
+        print(f"wrote {FIX}")
+    else:
+        unittest.main()

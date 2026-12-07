@@ -1,0 +1,54 @@
+{
+  "_about": "Memecoin Flow Scanner settings. One discovery method (flow of newly graduated Solana coins), one shared safety layer, alert-only. Edit numbers here, not in the code.",
+
+  "discovery": {
+    "geckoterminal_dex_pages": { "pumpswap": 2 },
+    "geckoterminal_trending_pages": 1,
+    "use_dexscreener_profiles": true,
+    "use_dexscreener_boosts": true,
+    "allowed_dexscreener_dex_ids": ["pumpswap", "raydium", "meteora"],
+    "_allowed_note": "Graduated/migrated pools only. Bonding-curve 'new pairs' (pumpfun, launchlab, meteoradbc) are skipped on purpose, per the video's advice to beginners."
+  },
+
+  "market_gates": {
+    "min_age_minutes": 10,
+    "max_age_hours": 72,
+    "min_liquidity_usd": 15000,
+    "min_fdv_usd": 60000,
+    "max_fdv_usd": 20000000,
+    "max_fdv_to_liquidity": 15,
+    "min_volume_h1_usd": 20000,
+    "min_volume_h6_usd": 30000,
+    "min_txns_h1": 100,
+    "min_buy_sell_ratio_h1": 0.7,
+    "min_price_change_h1_pct": -40,
+    "min_unique_buyers_h1": 40
+  },
+
+  "safety_gates": {
+    "require_mint_revoked": true,
+    "require_freeze_revoked": true,
+    "min_lp_locked_pct": 90,
+    "max_top10_holders_pct": 30,
+    "max_single_holder_pct": 10,
+    "max_creator_pct": 5,
+    "max_rugcheck_score_normalised": 70,
+    "max_graph_insiders": 10,
+    "block_on_danger_risks": true
+  },
+
+  "scoring": {
+    "min_alert_score": 65,
+    "parabolic_h1_pct": 300
+  },
+
+  "run": {
+    "max_safety_checks_per_run": 25,
+    "max_alerts_per_run": 5,
+    "realert_cooldown_hours": 24,
+    "send_chart": true,
+    "chart_candle_minutes": 5,
+    "chart_candles": 96,
+    "risk_rule_text": "Size every memecoin buy so a total loss costs 1-2% of your account at most. Take profit in thirds; never add to a loser."
+  }
+}
