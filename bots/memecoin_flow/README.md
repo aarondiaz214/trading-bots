@@ -2,7 +2,7 @@
 
 **Objective:** catch pump.fun coins right after launch, while still **under $4K market cap** and long before
 graduation, once real, broad buying shows up and the safety report is clean, and send a fast scalp plan.
-Scans every 2 minutes, alerts immediately, status message every 15 minutes, coins or not. It never buys or sells.
+Scans every minute, alerts immediately, status message every 15 minutes, coins or not. It never buys or sells.
 
 ## How it finds launches
 Every scan reads GeckoTerminal's new-pools feed (about 20 new pump.fun coins a minute) and puts each launch on a
@@ -28,7 +28,7 @@ fell to around −44%. The six alerts at or under ~$4K peaked +82% to +166% (5 o
 
 - Telegram bot: **@memecoin_flow_scannerbot** (its own bot, never shared with another strategy).
 - Secrets: `MEMECOIN_FLOW_BOT_TOKEN` (this bot's token) + the repo's shared `TELEGRAM_CHAT_ID`.
-- Workflow: `.github/workflows/memecoin-flow.yml`. Each run loops ~5.6 h: scans every 2 minutes, alerts immediately, and sends a status message every 15 minutes (coins found or not, plus the closest near-misses). The 15-minute schedule only restarts it. Memory in `state/memecoin_flow/`.
+- Workflow: `.github/workflows/memecoin-flow.yml`. Each run loops ~5.6 h: scans every minute, alerts immediately, and sends a status message every 15 minutes (coins found or not, plus the closest near-misses). The 15-minute schedule only restarts it. Memory in `state/memecoin_flow/`.
 - Run by hand: Actions → *Memecoin Flow Scanner* → Run workflow → `normal` (5.6 h loop), `once` (one scan), `test` (Telegram test), `dry` (one scan, print only).
 
 ## Run locally (from `bots/`)
