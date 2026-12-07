@@ -1,0 +1,45 @@
+name: Memecoin Flow Scanner (alerts)
+# Every 10 minutes, 24/7: finds newly graduated Solana memecoins with strong, broad buying
+# (GeckoTerminal + DexScreener), runs the RugCheck safety layer, scores them 0-100 and sends
+# the best to @memecoin_flow_scannerbot only, with a chart, thesis, risks and research links.
+# Alert only: it never trades. No-repeat memory lives in state/memecoin_flow.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "normal = scan + alert, test = send a Telegram test message, dry = scan and print only"
+        default: normal
+        type: choice
+        options: [normal, test, dry]
+permissions:
+  contents: write
+concurrency:
+  group: memecoin-flow
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Run
+        working-directory: bots
+        env:
+          BOT_STATE_DIR: ${{ github.workspace }}/state/memecoin_flow
+          MEMECOIN_FLOW_BOT_TOKEN: ${{ secrets.MEMECOIN_FLOW_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          ARG=""
+          [ "${{ inputs.mode }}" = "test" ] && ARG="--test-telegram"
+          [ "${{ inputs.mode }}" = "dry" ] && ARG="--dry-run"
+          python -m memecoin_flow.scanner $ARG
+      - name: Save memory
+        if: always()
+        run: bash scripts/commit_state.sh state/memecoin_flow

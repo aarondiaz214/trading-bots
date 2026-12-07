@@ -11,6 +11,7 @@ Alert and paper-trading tools for education only. Not financial advice.
 | **ETN** (`bots/etn`) | Natenberg × QML-Fourier volatility scan, DO / DUNNO / DON'T board | every 15 min while open | ntfy.sh/aarondiaz |
 | **HUBB v4** (`bots/hubb`) | Macro (FRED) + news brain picks the watchlist; technical analysis + Fourier-vs-IV edge; BUY CALL / BUY PUT alerts with chart and thesis, tuned for a $500 account | hourly 8:35 AM-2:35 PM | @hubb_options_scanner_aaron_bot |
 | **Trend Join v2** (`bots/trend_join`) | Gap-and-go day trades on **Alpaca paper** (rules in `rules.json`) | watchlist 8:15, cycles 9:05-2:35, flat 2:45, prefilter 5 PM | @trend_join_v2_aaron_bot |
+| **Memecoin Flow Scanner** (`bots/memecoin_flow`) | Newly graduated Solana memecoins with strong, broad buying; RugCheck safety layer; 0-100 score; alert with chart, thesis and research links (alert only) | every 10 min, 24/7 | @memecoin_flow_scannerbot |
 
 ## Secrets (Settings → Secrets and variables → Actions)
 | Name | Used by |
@@ -21,6 +22,7 @@ Alert and paper-trading tools for education only. Not financial advice.
 | `HUBB_BOT_TOKEN` (+ variable `HUBB_BOT_USERNAME`) | HUBB |
 | `FRED_API_KEY` (optional; HUBB falls back to FRED's public download) | HUBB |
 | `TREND_JOIN_V2_BOT_TOKEN`, `ALPACA_API_KEY`, `ALPACA_SECRET_KEY` | Trend Join v2 (paper keys only; the bot refuses any non-paper endpoint) |
+| `MEMECOIN_FLOW_BOT_TOKEN` | Memecoin Flow Scanner |
 
 ## How it works
 - Each workflow in `.github/workflows` starts on a schedule; the bot decides whether a job is due
