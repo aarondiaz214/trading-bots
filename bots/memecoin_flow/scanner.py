@@ -9,14 +9,16 @@ Usage (from the repo's bots/ folder):
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
 
 from . import sources as src
-from .alerts import Telegram, build_message, make_chart
+from .alerts import Telegram, build_message, build_status, make_chart
 from .analysis import (buyers_gate, market_gate, market_metrics, parse_rugcheck, safety_gate, score, thesis,
                        tier)
 
@@ -57,7 +59,12 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
     pairs = src.ds_best_pairs(http, universe, cfg["discovery"]["allowed_dexscreener_dex_ids"])
 
     report = {"time": int(now), "universe": len(universe), "with_pairs": len(pairs),
-              "market_pass": 0, "safety_pass": 0, "alerts": [], "rejects": {}}
+              "market_pass": 0, "safety_pass": 0, "alerts": [], "rejects": {}, "near": []}
+
+    def near(m, rank, why, sc=None):
+        # coins that got closest to an alert, for the 15-minute status message
+        report["near"].append({"symbol": m["symbol"], "pair": m["pair"], "rank": rank, "why": why, "score": sc,
+                               "fdv": m["fdv"], "liq": m["liq"], "vol_h1": m["vol_h1"], "pc_h1": m["pc_h1"]})
 
     # 1) market gates
     finalists = []
@@ -69,6 +76,8 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
         fails = market_gate(m, cfg["market_gates"])
         if fails:
             report["rejects"][m["symbol"]] = fails[:3]
+            if len(fails) == 1 and m["liq"] >= 5000:
+                near(m, 0, "missed 1 market rule: " + fails[0])
             continue
         finalists.append(m)
     report["market_pass"] = len(finalists)
@@ -87,16 +96,19 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
         bfail = buyers_gate(m, cfg["market_gates"])
         if bfail:
             report["rejects"][m["symbol"]] = bfail
+            near(m, 1, bfail[0])
             continue
         s = parse_rugcheck(src.rc_report(http, m["mint"]))
         sfail = safety_gate(s, cfg["safety_gates"])
         if sfail:
             report["rejects"][m["symbol"]] = sfail[:3]
+            near(m, 2, "safety: " + "; ".join(sfail[:2]))
             continue
         report["safety_pass"] += 1
         sc, parts = score(m, s, cfg)
         if sc < cfg["scoring"]["min_alert_score"]:
             report["rejects"][m["symbol"]] = [f"score {sc} < {cfg['scoring']['min_alert_score']}"]
+            near(m, 3, f"passed every check, score {sc}/100 (alert needs {cfg['scoring']['min_alert_score']})", sc)
             continue
         candidates.append((sc, parts, m, s))
 
@@ -119,6 +131,8 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
         report["alerts"].append({"symbol": m["symbol"], "mint": m["mint"], "score": sc, "tier": tname,
                                  "price": m["price_usd"], "fdv": m["fdv"], "liq": m["liq"]})
 
+    report["near"].sort(key=lambda x: (x["rank"], x["score"] or 0, x["vol_h1"]), reverse=True)
+    report["near"] = report["near"][:5]
     report["api_calls"] = http.calls
     report["api_errors"] = http.errors[-10:]
     if not dry:
@@ -128,12 +142,63 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
     return report
 
 
+def print_report(rep: dict) -> None:
+    print(f"universe {rep['universe']} | pairs {rep['with_pairs']} | market pass {rep['market_pass']} | "
+          f"safety pass {rep['safety_pass']} | alerts {len(rep['alerts'])} | api calls {rep['api_calls']}")
+    for sym, why in list(rep["rejects"].items())[:15]:
+        print(f"  skip {sym}: {'; '.join(why)}")
+    for err in rep["api_errors"]:
+        print(f"  api: {err}")
+
+
+def save_state_to_repo() -> None:
+    """Commit state/memecoin_flow back to the repo between scans (GitHub runs only)."""
+    cmd = os.environ.get("COMMIT_STATE_CMD")
+    if cmd:
+        subprocess.run(cmd, shell=True, check=False, timeout=120)
+
+
+def loop(cfg: dict, tg: Telegram, dry: bool, hours: float) -> int:
+    """Scan on the quarter hour (or every run.interval_minutes) until `hours` have passed.
+    One GitHub run covers ~5.6 h, so late or skipped GitHub schedules no longer matter."""
+    step = cfg["run"].get("interval_minutes", 15) * 60
+    end = time.time() + hours * 3600
+    errors_in_row = 0
+    while True:
+        started = time.time()
+        try:
+            rep = run(cfg, src.Http(), tg, dry)
+            print_report(rep)
+            errors_in_row = 0
+        except Exception as e:  # never let one bad API response kill the session
+            errors_in_row += 1
+            rep = None
+            print(f"scan failed: {e!r}")
+            if tg.ready and not dry and errors_in_row in (1, 4):
+                tg.send(f"⚠️ <b>Memecoin scan error</b>: {html.escape(repr(e))[:300]}\nRetrying next scan.")
+        nxt = (int(time.time() // step) + 1) * step
+        if nxt - time.time() < 60:
+            nxt += step
+        last = nxt > end
+        if rep is not None and cfg["run"].get("send_status_every_scan") and tg.ready and not dry:
+            tg.send(build_status(rep, cfg, next_scan=None if last else nxt))
+        if not dry:
+            save_state_to_repo()
+        if last:
+            print("loop finished; the next scheduled run takes over")
+            return 0
+        time.sleep(max(0, nxt - time.time()))
+        print(f"--- scan at {time.strftime('%H:%M:%S')} (previous took {time.time() - started:.0f}s incl. wait)")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Memecoin Flow Scanner (alert only)")
     ap.add_argument("--dry-run", action="store_true", help="print alerts, don't send or save state")
     ap.add_argument("--fixtures", help="offline JSON file of API responses (testing)")
     ap.add_argument("--test-telegram", action="store_true", help="send one test message and exit")
     ap.add_argument("--config", default=str(HERE / "config.json"))
+    ap.add_argument("--loop", type=float, default=0, metavar="HOURS",
+                    help="keep scanning every run.interval_minutes for this many hours (GitHub runs: 5.6)")
     a = ap.parse_args(argv)
 
     cfg = load_json(Path(a.config), None)
@@ -151,14 +216,13 @@ def main(argv: list[str] | None = None) -> int:
         print("Telegram secrets not set: running as --dry-run.")
         a.dry_run = True
 
+    if a.loop:
+        return loop(cfg, tg, a.dry_run, a.loop)
     http = src.FixtureHttp(a.fixtures) if a.fixtures else src.Http()
     rep = run(cfg, http, tg, a.dry_run)
-    print(f"universe {rep['universe']} | pairs {rep['with_pairs']} | market pass {rep['market_pass']} | "
-          f"safety pass {rep['safety_pass']} | alerts {len(rep['alerts'])} | api calls {rep['api_calls']}")
-    for sym, why in list(rep["rejects"].items())[:15]:
-        print(f"  skip {sym}: {'; '.join(why)}")
-    for err in rep["api_errors"]:
-        print(f"  api: {err}")
+    print_report(rep)
+    if cfg["run"].get("send_status_every_scan") and tg.ready and not a.dry_run:
+        tg.send(build_status(rep, cfg, next_scan=None))
     return 0
 
 

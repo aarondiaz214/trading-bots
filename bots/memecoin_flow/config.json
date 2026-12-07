@@ -43,6 +43,8 @@
   },
 
   "run": {
+    "interval_minutes": 15,
+    "send_status_every_scan": true,
     "max_safety_checks_per_run": 25,
     "max_alerts_per_run": 5,
     "realert_cooldown_hours": 24,

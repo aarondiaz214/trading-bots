@@ -1,6 +1,6 @@
 # Memecoin Flow Scanner (alert only)
 
-**Objective:** every 10 minutes, find newly graduated Solana memecoins that still have strong, broad buying,
+**Objective:** every 15 minutes, find newly graduated Solana memecoins that still have strong, broad buying,
 throw out anything that fails the safety layer, and send the best few to Telegram with a score, a chart,
 a written thesis, the risks, and one-tap links to every research tool. It never buys or sells.
 
@@ -26,8 +26,8 @@ All data is free with no API keys. Every number lives in `config.json`.
 
 - Telegram bot: **@memecoin_flow_scannerbot** (its own bot, never shared with another strategy).
 - Secrets: `MEMECOIN_FLOW_BOT_TOKEN` (this bot's token) + the repo's shared `TELEGRAM_CHAT_ID`.
-- Workflow: `.github/workflows/memecoin-flow.yml`, every 10 minutes, 24/7. Memory in `state/memecoin_flow/`.
-- Run by hand: Actions → *Memecoin Flow Scanner* → Run workflow → `test` (Telegram test), `dry` (scan, print only), `normal` (scan + alert).
+- Workflow: `.github/workflows/memecoin-flow.yml`. Each run loops ~5.6 h, scanning every 15 minutes and sending a status message every scan (coins found or not, plus the closest near-misses); the 15-minute schedule restarts it. Memory in `state/memecoin_flow/`.
+- Run by hand: Actions → *Memecoin Flow Scanner* → Run workflow → `normal` (5.6 h loop), `once` (one scan), `test` (Telegram test), `dry` (one scan, print only).
 
 ## Run locally (from `bots/`)
 
