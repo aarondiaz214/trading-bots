@@ -9,7 +9,7 @@ Alert and paper-trading tools for education only. Not financial advice.
 | **Potter × Fourier** (`bots/potter`) | ITM directional option scan + options market update with chart and thesis | 8:30 AM, then hourly to 3:00 PM | @potter_and_fourier_bot |
 | **Swing-Reversal × QUBO v6** (`bots/swing_qubo`) | Debit-spread swing scan + paper exits, no repeats | every 45 min while open | @swing_reversal_qubo_bot |
 | **ETN** (`bots/etn`) | Natenberg × QML-Fourier volatility scan, DO / DUNNO / DON'T board | every 15 min while open | ntfy.sh/aarondiaz |
-| **HUBB v3** (`bots/hubb`) | Fourier × Black-Scholes staged scan; sends contracts that pass every automatic gate | 9:00 AM and 12:30 PM | HUBB bot |
+| **HUBB v4** (`bots/hubb`) | Macro (FRED) + news brain picks the watchlist; technical analysis + Fourier-vs-IV edge; BUY CALL / BUY PUT alerts with chart and thesis, tuned for a $500 account | hourly 8:35 AM-2:35 PM | @hubb_options_scanner_aaron_bot |
 | **Trend Join v2** (`bots/trend_join`) | Gap-and-go day trades on **Alpaca paper** (rules in `rules.json`) | watchlist 8:15, cycles 9:05-2:35, flat 2:45, prefilter 5 PM | @trend_join_v2_aaron_bot |
 
 ## Secrets (Settings → Secrets and variables → Actions)
@@ -19,6 +19,7 @@ Alert and paper-trading tools for education only. Not financial advice.
 | `POTTER_BOT_TOKEN` | Potter × Fourier |
 | `SWING_QUBO_BOT_TOKEN` | Swing-Reversal × QUBO |
 | `HUBB_BOT_TOKEN` (+ variable `HUBB_BOT_USERNAME`) | HUBB |
+| `FRED_API_KEY` (optional; HUBB falls back to FRED's public download) | HUBB |
 | `TREND_JOIN_V2_BOT_TOKEN`, `ALPACA_API_KEY`, `ALPACA_SECRET_KEY` | Trend Join v2 (paper keys only; the bot refuses any non-paper endpoint) |
 
 ## How it works

@@ -1,11 +1,16 @@
-name: HUBB Options Scanner (alerts)
+name: HUBB Options Buy Signals (alerts)
+# v4: every hour the market is open (9:35 AM-3:35 PM ET) the bot reads FRED macro data + news,
+# builds a watchlist, runs technical analysis and the Fourier-vs-IV edge check, and sends
+# BUY CALL / BUY PUT alerts with a chart and thesis to the HUBB Telegram bot only.
+# Cron is UTC and covers both EST and EDT; the :50 run is a backup for a late or skipped :35 run.
+# The bot itself decides whether a scan is due and never sends the same hour twice.
 on:
   schedule:
-    - cron: "12,42 14-19 * * 1-5"
+    - cron: "35,50 13-20 * * 1-5"
   workflow_dispatch:
     inputs:
       mode:
-        description: "normal = scheduled behaviour, test = send a Telegram test message, force = run a full scan now (Trend Join: rebuild the nightly prefilter)"
+        description: "normal = scheduled behaviour, test = send a Telegram test message, force = run a full scan now"
         default: normal
         type: choice
         options: [normal, test, force]
@@ -17,7 +22,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -28,14 +33,17 @@ jobs:
       - name: Run
         env:
           BOT_STATE_DIR: ${{ github.workspace }}/state/hubb
+          HUBB_OUT: ${{ runner.temp }}/hubb_out
           HUBB_BOT_TOKEN: ${{ secrets.HUBB_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           HUBB_BOT_USERNAME: ${{ vars.HUBB_BOT_USERNAME }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
         run: |
-          ARG=""
+          ARG="--once"
           [ "${{ inputs.mode }}" = "test" ] && ARG="--test"
           [ "${{ inputs.mode }}" = "force" ] && ARG="--force"
-          python bots/hubb/run_scan.py $ARG
+          python bots/hubb/hubb_signal_bot.py $ARG
       - name: Save memory
         if: always()
         run: bash scripts/commit_state.sh state/hubb
