@@ -93,10 +93,8 @@ def _gt_pool_record(item: dict) -> dict | None:
 def gt_dex_pools(http: Http, dex: str, pages: int) -> list[dict]:
     out = []
     for p in range(1, pages + 1):
-        url = f"{GT}/networks/solana/dexes/{dex}/pools"
-        js = http.get_json(url, {"page": p, "sort": "pool_created_at_desc"})
-        if js is None:  # older API versions reject the sort param
-            js = http.get_json(url, {"page": p})
+        # default order = most transactions in 24h (the public API rejects a "newest first" sort)
+        js = http.get_json(f"{GT}/networks/solana/dexes/{dex}/pools", {"page": p})
         for item in (js or {}).get("data") or []:
             rec = _gt_pool_record(item)
             if rec:
