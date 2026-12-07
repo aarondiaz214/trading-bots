@@ -1,32 +1,31 @@
-# Memecoin Flow Scanner (alert only)
+# Memecoin Flow Scanner · Early Bird (alert only)
 
-**Objective:** every 15 minutes, find newly graduated Solana memecoins that still have strong, broad buying,
-throw out anything that fails the safety layer, and send the best few to Telegram with a score, a chart,
-a written thesis, the risks, and one-tap links to every research tool. It never buys or sells.
+**Objective:** catch Solana memecoins early: in the Final Stretch (still on the pump.fun curve, close to
+graduating) or in their first hours after migrating, while buying is strong and broad. Scans every 2 minutes,
+alerts the moment a coin passes everything, and sends a status message every 15 minutes, coins or not.
+Each alert has a score, chart, thesis, risks and one-tap links to every research tool. It never buys or sells.
 
-## One method, no overlap
+## Early Bird rules (all in `config.json`)
 
-| Step | What it does | Source of the rule | Tool behind it |
-|---|---|---|---|
-| 1. Discover | Newest PumpSwap pools, trending Solana pools, fresh DexScreener profiles/boosts | Jairus: trade Final Stretch/Migrated, not New Pairs | GeckoTerminal, DexScreener |
-| 2. Market gates | Age 10 min–72 h, liquidity ≥ $15K, FDV $60K–$20M, FDV/liquidity ≤ 15x, 1h vol ≥ $20K, 6h vol ≥ $30K, ≥ 100 txns/h, buy/sell ≥ 0.7, not dumping > 40%/h | Blueprint DexScreener tiers + Jairus volume floor | DexScreener |
-| 3. Breadth | ≥ 40 different buyer wallets in 1h | Blueprint "makers" | GeckoTerminal |
-| 4. Safety gates | Mint + freeze revoked, LP ≥ 90% locked/burned, top 10 ≤ 30%, no wallet > 10%, creator ≤ 5%, ≤ 10 linked insiders, no RugCheck "danger" flags | Blueprint liquidity checklist, InsightX/Bubblemaps cluster idea | RugCheck |
-| 5. Score 0–100 | Momentum 25, flow 25, breadth 20, safety 20, presence 10; alert at ≥ 65 | All three sources | — |
-| 6. Alert | Chart (5-min candles + EMA 20), thesis, risks, invalidation, manual checklist, links | — | Telegram |
+| Step | Rule | Why |
+|---|---|---|
+| Lanes | **Final Stretch** (pump.fun curve) + **Just Migrated** (PumpSwap / Raydium / Meteora) | Jairus: trade Final Stretch and Migrated, skip brand-new pairs |
+| Market cap | **$10K – $750K** | early, but past the brand-new launch phase |
+| Liquidity | **≥ $4K** (curve coins use GeckoTerminal's curve reserve) | DexScreener shows none for curve coins |
+| Age | **3 min – 24 h** | first day only |
+| Activity (1h) | volume ≥ $5K, ≥ 50 trades, ≥ 25 different buyers, buy/sell ≥ 0.8, not down > 30% | real, broad demand |
+| Thin pool | market cap ≤ 25x liquidity | exits still possible |
+| Safety (RugCheck) | mint + freeze revoked, LP/curve ≥ 90% locked, top 10 ≤ 30%, no wallet > 10%, creator ≤ 5%, ≤ 10 linked insiders, no danger flags | Blueprint checklist + InsightX cluster idea |
+| Score | momentum 25 · flow 25 · breadth 20 · safety 20 · presence 10; alert at **≥ 60** | ranking |
 
-Links in each alert: DexScreener, DEXTools, Birdeye, GeckoTerminal, Defined, RugCheck, InsightX, Solscan,
-the project's X, X search by contract address, Sorsa, LunarCrush, Axiom, Photon, FOMO.
-The bot can't check four things for free, so the alert lists them for you: linked-wallet map, who called it first on X,
-Sorsa credibility, and attention/virality/memeability.
-
-All data is free with no API keys. Every number lives in `config.json`.
+Data: GeckoTerminal (curve + PumpSwap pools, trending, buyers, candles), DexScreener (market data, paid profiles/boosts),
+RugCheck (safety, cached 10 min). All free, no API keys.
 
 ## Setup
 
 - Telegram bot: **@memecoin_flow_scannerbot** (its own bot, never shared with another strategy).
 - Secrets: `MEMECOIN_FLOW_BOT_TOKEN` (this bot's token) + the repo's shared `TELEGRAM_CHAT_ID`.
-- Workflow: `.github/workflows/memecoin-flow.yml`. Each run loops ~5.6 h, scanning every 15 minutes and sending a status message every scan (coins found or not, plus the closest near-misses); the 15-minute schedule restarts it. Memory in `state/memecoin_flow/`.
+- Workflow: `.github/workflows/memecoin-flow.yml`. Each run loops ~5.6 h: scans every 2 minutes, alerts immediately, and sends a status message every 15 minutes (coins found or not, plus the closest near-misses). The 15-minute schedule only restarts it. Memory in `state/memecoin_flow/`.
 - Run by hand: Actions → *Memecoin Flow Scanner* → Run workflow → `normal` (5.6 h loop), `once` (one scan), `test` (Telegram test), `dry` (one scan, print only).
 
 ## Run locally (from `bots/`)

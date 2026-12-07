@@ -87,7 +87,16 @@ def _gt_pool_record(item: dict) -> dict | None:
         "gt_dex": dex_id,
         "buyers_h1": tx_h1.get("buyers"),
         "sellers_h1": tx_h1.get("sellers"),
+        "reserve_usd": _num(attrs.get("reserve_in_usd")),
+        "fdv_usd": _num(attrs.get("fdv_usd")),
     }
+
+
+def _num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
 
 
 def gt_dex_pools(http: Http, dex: str, pages: int) -> list[dict]:
@@ -164,5 +173,15 @@ def ds_best_pairs(http: Http, mints: list[str], allowed_dex: list[str]) -> dict[
 
 
 # ---------------------------------------------------------------- RugCheck
-def rc_report(http: Http, mint: str) -> dict | None:
-    return http.get_json(f"{RC}/tokens/{mint}/report")
+_RC_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+def rc_report(http: Http, mint: str, cache_minutes: float = 0) -> dict | None:
+    """RugCheck report, cached in memory between 2-minute scans to stay polite to the free API."""
+    hit = _RC_CACHE.get(mint)
+    if hit and cache_minutes and time.time() - hit[0] < cache_minutes * 60:
+        return hit[1]
+    rep = http.get_json(f"{RC}/tokens/{mint}/report")
+    if rep:
+        _RC_CACHE[mint] = (time.time(), rep)
+    return rep

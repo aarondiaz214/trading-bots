@@ -1,28 +1,28 @@
 {
-  "_about": "Memecoin Flow Scanner settings. One discovery method (flow of newly graduated Solana coins), one shared safety layer, alert-only. Edit numbers here, not in the code.",
+  "_about": "Memecoin Flow Scanner - EARLY BIRD strategy. One discovery method (trading flow), one shared safety layer, alert-only. Two lanes: Final Stretch (still on the pump.fun curve, close to graduating) and Just Migrated (first hours on PumpSwap/Raydium/Meteora). Edit numbers here, not in the code.",
 
   "discovery": {
-    "geckoterminal_dex_pages": { "pumpswap": 2 },
+    "geckoterminal_dex_pages": { "pumpswap": 2, "pump-fun": 3 },
     "geckoterminal_trending_pages": 1,
     "use_dexscreener_profiles": true,
     "use_dexscreener_boosts": true,
-    "allowed_dexscreener_dex_ids": ["pumpswap", "raydium", "meteora"],
-    "_allowed_note": "Graduated/migrated pools only. Bonding-curve 'new pairs' (pumpfun, launchlab, meteoradbc) are skipped on purpose, per the video's advice to beginners."
+    "allowed_dexscreener_dex_ids": ["pumpfun", "pumpswap", "raydium", "meteora"],
+    "_allowed_note": "pumpfun = Final Stretch lane (bonding curve). Brand-new launches are still filtered out by the market-cap floor and minimum age."
   },
 
   "market_gates": {
-    "min_age_minutes": 10,
-    "max_age_hours": 72,
-    "min_liquidity_usd": 15000,
-    "min_fdv_usd": 60000,
-    "max_fdv_usd": 20000000,
-    "max_fdv_to_liquidity": 15,
-    "min_volume_h1_usd": 20000,
-    "min_volume_h6_usd": 30000,
-    "min_txns_h1": 100,
-    "min_buy_sell_ratio_h1": 0.7,
-    "min_price_change_h1_pct": -40,
-    "min_unique_buyers_h1": 40
+    "min_age_minutes": 3,
+    "max_age_hours": 24,
+    "min_liquidity_usd": 4000,
+    "min_fdv_usd": 10000,
+    "max_fdv_usd": 750000,
+    "max_fdv_to_liquidity": 25,
+    "min_volume_h1_usd": 5000,
+    "min_volume_h6_usd": 0,
+    "min_txns_h1": 50,
+    "min_buy_sell_ratio_h1": 0.8,
+    "min_price_change_h1_pct": -30,
+    "min_unique_buyers_h1": 25
   },
 
   "safety_gates": {
@@ -38,19 +38,23 @@
   },
 
   "scoring": {
-    "min_alert_score": 65,
-    "parabolic_h1_pct": 300
+    "min_alert_score": 60,
+    "parabolic_h1_pct": 400,
+    "breadth_full_buyers_h1": 150,
+    "breadth_full_txns_h1": 800
   },
 
   "run": {
-    "interval_minutes": 15,
+    "interval_minutes": 2,
+    "status_every_minutes": 15,
     "send_status_every_scan": true,
-    "max_safety_checks_per_run": 25,
-    "max_alerts_per_run": 5,
+    "rugcheck_cache_minutes": 10,
+    "max_safety_checks_per_run": 12,
+    "max_alerts_per_run": 3,
     "realert_cooldown_hours": 24,
     "send_chart": true,
-    "chart_candle_minutes": 5,
-    "chart_candles": 96,
-    "risk_rule_text": "Size every memecoin buy so a total loss costs 1-2% of your account at most. Take profit in thirds; never add to a loser."
+    "chart_candle_minutes": 1,
+    "chart_candles": 120,
+    "risk_rule_text": "Early coins are the riskiest coins. Size every buy so a total loss costs 1-2% of your account at most. Take profit in thirds; never add to a loser."
   }
 }

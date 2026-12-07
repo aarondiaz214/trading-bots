@@ -59,7 +59,7 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
     pairs = src.ds_best_pairs(http, universe, cfg["discovery"]["allowed_dexscreener_dex_ids"])
 
     report = {"time": int(now), "universe": len(universe), "with_pairs": len(pairs),
-              "market_pass": 0, "safety_pass": 0, "alerts": [], "rejects": {}, "near": []}
+              "market_pass": 0, "safety_pass": 0, "alerts": [], "rejects": {}, "near": [], "lanes": {}}
 
     def near(m, rank, why, sc=None):
         # coins that got closest to an alert, for the 15-minute status message
@@ -71,8 +71,14 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
     for mint, pair in pairs.items():
         m = market_metrics(pair, now)
         m["ds_profile"] = "profile" in ds_tags.get(mint, set())
-        if mint in gt_info and gt_info[mint].get("pool") == m["pair"]:
-            m["buyers_h1"], m["sellers_h1"] = gt_info[mint]["buyers_h1"], gt_info[mint]["sellers_h1"]
+        g = gt_info.get(mint)
+        if g and g.get("pool") == m["pair"]:
+            m["buyers_h1"], m["sellers_h1"] = g["buyers_h1"], g["sellers_h1"]
+        if not m["liq"] and g and g.get("reserve_usd"):
+            # DexScreener gives no liquidity for bonding-curve pairs: use GeckoTerminal's curve reserve
+            m["liq"] = g["reserve_usd"]
+            m["fdv_liq"] = m["fdv"] / m["liq"] if m["liq"] else 999.0
+        report["lanes"][m["lane"]] = report["lanes"].get(m["lane"], 0) + 1
         fails = market_gate(m, cfg["market_gates"])
         if fails:
             report["rejects"][m["symbol"]] = fails[:3]
@@ -89,7 +95,7 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
     for m in finalists[: cfg["run"]["max_safety_checks_per_run"]]:
         if now - seen.get(m["mint"], 0) < cooldown:
             continue
-        if m["buyers_h1"] is None and m["pair"]:
+        if m["buyers_h1"] is None and m["pair"] and m["lane"] != "Final Stretch":
             gp = src.gt_pool(http, m["pair"])
             if gp:
                 m["buyers_h1"], m["sellers_h1"] = gp["buyers_h1"], gp["sellers_h1"]
@@ -98,7 +104,7 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
             report["rejects"][m["symbol"]] = bfail
             near(m, 1, bfail[0])
             continue
-        s = parse_rugcheck(src.rc_report(http, m["mint"]))
+        s = parse_rugcheck(src.rc_report(http, m["mint"], cfg["run"].get("rugcheck_cache_minutes", 0)))
         sfail = safety_gate(s, cfg["safety_gates"])
         if sfail:
             report["rejects"][m["symbol"]] = sfail[:3]
@@ -122,7 +128,7 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
         if cfg["run"]["send_chart"] and m["pair"]:
             rows = src.gt_ohlcv(http, m["pair"], cfg["run"]["chart_candle_minutes"], cfg["run"]["chart_candles"])
             chart = make_chart(rows, m, cfg["run"]["chart_candle_minutes"])
-        caption = f"${m['symbol']} · score {sc}/100 · {tname}"
+        caption = f"🐣 ${m['symbol']} · score {sc}/100 · {tname}"
         if dry or not tg.ready:
             print("=" * 70 + "\n" + text + f"\n[chart: {'yes' if chart else 'no'}]\n")
         else:
@@ -159,36 +165,53 @@ def save_state_to_repo() -> None:
 
 
 def loop(cfg: dict, tg: Telegram, dry: bool, hours: float) -> int:
-    """Scan on the quarter hour (or every run.interval_minutes) until `hours` have passed.
-    One GitHub run covers ~5.6 h, so late or skipped GitHub schedules no longer matter."""
+    """Scan every run.interval_minutes (2) and alert immediately; send a status message every
+    run.status_every_minutes (15) on the quarter hour, coins or not. One GitHub run covers ~5.6 h,
+    so late or skipped GitHub schedules no longer matter."""
     step = cfg["run"].get("interval_minutes", 15) * 60
+    status_step = cfg["run"].get("status_every_minutes", 15) * 60
     end = time.time() + hours * 3600
-    errors_in_row = 0
+    next_status = (int(time.time() // status_step) + 1) * status_step
+    window_alerts = window_scans = errors_in_row = 0
+    first = True
+    last_rep = None
     while True:
-        started = time.time()
         try:
             rep = run(cfg, src.Http(), tg, dry)
             print_report(rep)
+            last_rep = rep
             errors_in_row = 0
         except Exception as e:  # never let one bad API response kill the session
             errors_in_row += 1
             rep = None
             print(f"scan failed: {e!r}")
-            if tg.ready and not dry and errors_in_row in (1, 4):
-                tg.send(f"⚠️ <b>Memecoin scan error</b>: {html.escape(repr(e))[:300]}\nRetrying next scan.")
-        nxt = (int(time.time() // step) + 1) * step
-        if nxt - time.time() < 60:
-            nxt += step
-        last = nxt > end
-        if rep is not None and cfg["run"].get("send_status_every_scan") and tg.ready and not dry:
-            tg.send(build_status(rep, cfg, next_scan=None if last else nxt))
-        if not dry:
+            if tg.ready and not dry and errors_in_row in (1, 10):
+                tg.send(f"⚠️ <b>Memecoin scan error</b>: {html.escape(repr(e))[:300]}\nRetrying in "
+                        f"{cfg['run'].get('interval_minutes', 15)} min.")
+        window_scans += 1
+        new_alerts = len(rep["alerts"]) if rep else 0
+        window_alerts += new_alerts
+        now = time.time()
+        finishing = now + step > end
+        status_due = first or now >= next_status - 30 or finishing
+        if status_due and last_rep is not None:
+            if cfg["run"].get("send_status_every_scan") and tg.ready and not dry:
+                shown = dict(last_rep, window_alerts=window_alerts, window_scans=window_scans)
+                while next_status <= now + 30:
+                    next_status += status_step
+                tg.send(build_status(shown, cfg, next_scan=None if finishing else next_status))
+            window_alerts = window_scans = 0
+        while next_status <= now + 30:
+            next_status += status_step
+        if not dry and (status_due or new_alerts):
             save_state_to_repo()
-        if last:
+        first = False
+        if finishing:
             print("loop finished; the next scheduled run takes over")
             return 0
+        nxt = (int(time.time() // step) + 1) * step
         time.sleep(max(0, nxt - time.time()))
-        print(f"--- scan at {time.strftime('%H:%M:%S')} (previous took {time.time() - started:.0f}s incl. wait)")
+        print(f"--- scan at {time.strftime('%H:%M:%S')}")
 
 
 def main(argv: list[str] | None = None) -> int:

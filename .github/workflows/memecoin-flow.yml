@@ -1,10 +1,10 @@
 name: Memecoin Flow Scanner (alerts)
-# Scans every 15 minutes, 24/7, and ALWAYS sends a status message to @memecoin_flow_scannerbot
-# (coins found or not, plus the closest near-misses). Coins that pass every check get a full alert
-# with chart, thesis, risks and research links. Alert only: it never trades.
+# EARLY BIRD: scans every 2 minutes, 24/7, alerts immediately, and ALWAYS sends a status message every
+# 15 minutes to @memecoin_flow_scannerbot (coins found or not, plus the closest near-misses). Coins that pass
+# get a full alert with chart, thesis, risks and research links. Alert only: it never trades.
 #
-# Reliability: one run keeps itself alive for ~5.6 hours and scans on every quarter hour, saving its
-# memory (state/memecoin_flow) after each scan. The schedule below only has to restart it; while a run
+# Reliability: one run keeps itself alive for ~5.6 hours, saving its memory (state/memecoin_flow)
+# at every status message and after every alert. The schedule below only has to restart it; while a run
 # is alive, new scheduled runs wait in the queue and take over when it finishes.
 on:
   schedule:

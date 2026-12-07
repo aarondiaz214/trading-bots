@@ -73,6 +73,7 @@ def market_metrics(pair: dict, now: float | None = None) -> dict:
         "boosts": int(f((pair.get("boosts") or {}).get("active"))),
         "buyers_h1": None,   # filled from GeckoTerminal when available
         "sellers_h1": None,
+        "lane": "Final Stretch" if pair.get("dexId") == "pumpfun" else "Just Migrated",
     }
 
 
@@ -206,8 +207,11 @@ def score(m: dict, s: dict, cfg: dict) -> tuple[int, dict]:
     accel = m["vol_h1"] / max(m["vol_h6"] / 6, 1)
     flow = 0.6 * clamp(turnover / 3) + 0.4 * clamp((accel - 0.8) / 1.7)
     # Breadth: many distinct buyers, buyers outnumber sellers
+    sc_cfg = cfg["scoring"]
     buyers = m["buyers_h1"] if m["buyers_h1"] is not None else m["buys_h1"] / 3
-    breadth = 0.45 * clamp(buyers / 300) + 0.35 * clamp((m["bs_ratio_h1"] - 0.8) / 0.8) + 0.2 * clamp(m["txns_h1"] / 1500)
+    breadth = (0.45 * clamp(buyers / sc_cfg.get("breadth_full_buyers_h1", 300))
+               + 0.35 * clamp((m["bs_ratio_h1"] - 0.8) / 0.8)
+               + 0.2 * clamp(m["txns_h1"] / sc_cfg.get("breadth_full_txns_h1", 1500)))
     # Safety: low concentration, no insiders, low RugCheck risk
     sn = s["score_norm"] if s["score_norm"] is not None else 50
     safety = (0.35 * clamp(1 - s["top10_pct"] / 30) + 0.25 * clamp(1 - sn / 70)
@@ -219,7 +223,11 @@ def score(m: dict, s: dict, cfg: dict) -> tuple[int, dict]:
 
 
 def tier(m: dict) -> str:
-    """The Blueprint's DexScreener filter tiers."""
+    """Early Bird lane first; the Blueprint's DexScreener tiers once a coin is bigger."""
+    if m.get("lane") == "Final Stretch":
+        return "Early Bird · Final Stretch (still on pump.fun curve)"
+    if m["fdv"] < 100e3 or m["age_h"] < 1:
+        return "Early Bird · Just Migrated"
     age = m["age_h"]
     if m["liq"] >= 1e6 and m["fdv"] >= 20e6 and age >= 720 and m["vol_h24"] >= 10e6:
         return "Large cap"
@@ -243,8 +251,10 @@ def money(x: float) -> str:
 
 def thesis(m: dict, s: dict, cfg: dict) -> dict:
     why = [
-        f"Graduated to {m['dex']} {m['age_h']:.1f}h ago and still trading hard: {money(m['vol_h1'])} in the last hour "
-        f"({m['vol_h1']/max(m['liq'],1):.1f}x its liquidity).",
+        (f"Still on the pump.fun curve at {money(m['fdv'])} market cap, {m['age_h']*60:.0f} min old, "
+         if m.get("lane") == "Final Stretch" else
+         f"Migrated to {m['dex']} {m['age_h']*60:.0f} min ago at {money(m['fdv'])} market cap, ")
+        + f"trading {money(m['vol_h1'])} in the last hour ({m['vol_h1']/max(m['liq'],1):.1f}x its liquidity).",
         f"{m['buys_h1']} buys vs {m['sells_h1']} sells in 1h"
         + (f" from {m['buyers_h1']} different wallets" if m["buyers_h1"] is not None else "")
         + f"; price {m['pc_h1']:+.0f}% 1h, {m['pc_m5']:+.0f}% last 5m.",
@@ -267,6 +277,8 @@ def thesis(m: dict, s: dict, cfg: dict) -> dict:
         risks.append(f"RugCheck warning: {w}.")
     if s["flagged_insiders"]:
         risks.append(f"{s['flagged_insiders']} top holders flagged as insiders.")
+    if m.get("lane") == "Final Stretch":
+        risks.append("Not graduated yet: if buying dries up before graduation, the coin can stall and bleed.")
     if not risks:
         risks.append("No automatic red flags, which does not mean safe. Every memecoin can go to zero.")
     invalid = (f"Walk away if liquidity falls below {money(m['liq']*0.75)} (-25%), price loses 30% from "
