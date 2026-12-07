@@ -31,9 +31,10 @@ COINS = {
     #  name     dex        age_h  liq     fdv      vol_h1  vol_h6  buys sells pc_h1  rug-profile
     "GOOD":    ("pumpswap", 3.0, 60000, 600000, 150000, 400000, 900, 600, 65, "clean"),
     "MINTY":   ("pumpswap", 5.0, 50000, 400000, 90000, 200000, 500, 400, 30, "mint"),
-    "THIN":    ("pumpswap", 2.0, 6000, 90000, 30000, 60000, 300, 200, 20, "clean"),
-    "CURVE":   ("pumpfun", 0.5, 20000, 50000, 80000, 90000, 600, 300, 90, "clean"),
-    "CLUSTER": ("raydium", 10.0, 80000, 900000, 120000, 300000, 700, 500, 40, "whale"),
+    "THIN":    ("pumpswap", 2.0, 2500, 90000, 30000, 60000, 300, 200, 20, "clean"),
+    "CURVE":   ("pumpfun", 0.5, 8000, 26000, 40000, 45000, 500, 250, 90, "clean"),   # Final Stretch
+    "CLUSTER": ("raydium", 10.0, 80000, 300000, 120000, 300000, 700, 500, 40, "whale"),
+    "TOOBIG":  ("pumpswap", 6.0, 200000, 5000000, 400000, 900000, 900, 700, 20, "clean"),
 }
 
 
@@ -43,7 +44,7 @@ def pair_obj(sym, dex, age_h, liq, fdv, v1, v6, buys, sells, pc1, now):
         "baseToken": {"address": addr("MINT" + sym), "name": sym.title() + " Coin", "symbol": sym},
         "quoteToken": {"address": SOL, "symbol": "SOL"},
         "priceUsd": str(fdv / 1e9), "fdv": fdv, "marketCap": fdv,
-        "liquidity": {"usd": liq}, "pairCreatedAt": int((now - age_h * 3600) * 1000),
+        **({} if dex == "pumpfun" else {"liquidity": {"usd": liq}}), "pairCreatedAt": int((now - age_h * 3600) * 1000),
         "volume": {"m5": v1 / 10, "h1": v1, "h6": v6, "h24": v6 * 1.3},
         "txns": {"m5": {"buys": buys // 10, "sells": sells // 12}, "h1": {"buys": buys, "sells": sells}},
         "priceChange": {"m5": 4, "h1": pc1, "h6": pc1 * 1.5},
@@ -78,7 +79,7 @@ def build_fixture(now: float) -> dict:
     gt_items, pairs, data = [], [], {}
     for sym, (dex, age, liq, fdv, v1, v6, b, s, pc1, prof) in COINS.items():
         pairs.append(pair_obj(sym, dex, age, liq, fdv, v1, v6, b, s, pc1, now))
-        gt_items.append({"attributes": {"address": addr("POOL" + sym),
+        gt_items.append({"attributes": {"address": addr("POOL" + sym), "reserve_in_usd": str(liq), "fdv_usd": str(fdv),
                                         "transactions": {"h1": {"buyers": 420 if sym == "GOOD" else 150,
                                                                 "sellers": 200}}},
                          "relationships": {"base_token": {"data": {"id": "solana_" + addr("MINT" + sym)}},
@@ -112,10 +113,13 @@ class FlowScannerTest(unittest.TestCase):
     def tearDown(self):
         self.p1.stop(); self.p2.stop(); self.tmp.cleanup()
 
-    def test_only_good_coin_alerts(self):
+    def test_early_bird_lanes(self):
         rep = scanner.run(self.cfg, self.http, Telegram(token="", chat_id=""), dry=True, now=NOW)
-        self.assertEqual([a["symbol"] for a in rep["alerts"]], ["GOOD"])
-        self.assertNotIn("CURVE", rep["rejects"])          # bonding curve never reaches the gates
+        self.assertEqual(sorted(a["symbol"] for a in rep["alerts"]), ["CURVE", "GOOD"])
+        curve = [a for a in rep["alerts"] if a["symbol"] == "CURVE"][0]
+        self.assertIn("Final Stretch", curve["tier"])           # liquidity came from GeckoTerminal's curve reserve
+        self.assertEqual(rep["lanes"].get("Final Stretch"), 1)
+        self.assertTrue(any("FDV" in r and "too high" in r for r in rep["rejects"]["TOOBIG"]))
         self.assertIn("mint authority still active", rep["rejects"]["MINTY"])
         self.assertTrue(any("liquidity" in r for r in rep["rejects"]["THIN"]))
         self.assertTrue(any("one wallet holds" in r for r in rep["rejects"]["CLUSTER"]))
@@ -131,7 +135,7 @@ class FlowScannerTest(unittest.TestCase):
         tg = Telegram(token="", chat_id="")
         first = scanner.run(self.cfg, self.http, tg, dry=False, now=NOW)   # saves state (patched path)
         second = scanner.run(self.cfg, self.http, tg, dry=False, now=NOW + 600)
-        self.assertEqual(len(first["alerts"]), 1)
+        self.assertEqual(len(first["alerts"]), 2)
         self.assertEqual(len(second["alerts"]), 0)
 
     def test_chart_renders(self):

@@ -51,8 +51,8 @@ def research_links(m: dict) -> list[tuple[str, list[tuple[str, str]]]]:
 def build_message(m: dict, s: dict, sc: int, parts: dict, tier_name: str, th: dict, risk_rule: str) -> str:
     e = html.escape
     lines = [
-        f"🟢 <b>FLOW ALERT · ${e(m['symbol'])}</b>  ({e(m['name'])})",
-        f"Score <b>{sc}/100</b> · {e(tier_name)} · {e(m['dex'])}",
+        f"🐣 <b>EARLY BIRD ALERT · ${e(m['symbol'])}</b>  ({e(m['name'])})",
+        f"Score <b>{sc}/100</b> · {e(tier_name)}",
         "",
         f"<b>Price</b> ${m['price_usd']:.8f} | <b>MC/FDV</b> {money(m['fdv'])} | <b>Liq</b> {money(m['liq'])}",
         f"<b>Vol</b> 5m {money(m['vol_m5'])} · 1h {money(m['vol_h1'])} · 6h {money(m['vol_h6'])}",
@@ -136,11 +136,13 @@ def build_status(rep: dict, cfg: dict, next_scan: float | None) -> str:
     ct = ZoneInfo("America/Chicago")
     when = datetime.fromtimestamp(rep["time"], ct).strftime("%-I:%M %p CT")
     e = html.escape
-    n = len(rep["alerts"])
+    n = rep.get("window_alerts", len(rep["alerts"]))
+    scans = rep.get("window_scans", 1)
     head = (f"✅ <b>{n} coin{'s' if n != 1 else ''} passed: alert{'s' if n != 1 else ''} sent above</b>"
-            if n else "⏸ <b>No coin passed every check this scan</b>")
-    lines = [f"🔎 <b>Memecoin scan · {when}</b>", head,
-             f"Scanned {rep['with_pairs']} graduated coins · market pass {rep['market_pass']} · "
+            if n else f"⏸ <b>No coin passed every check in the last {scans} scan{'s' if scans != 1 else ''}</b>")
+    lines = [f"🐣 <b>Early Bird status · {when}</b>", head,
+             f"Latest scan: {rep['with_pairs']} coins ({rep.get('lanes', {}).get('Final Stretch', 0)} Final Stretch, "
+             f"{rep.get('lanes', {}).get('Just Migrated', 0)} Just Migrated) · market pass {rep['market_pass']} · "
              f"safety pass {rep['safety_pass']} · alert score ≥ {cfg['scoring']['min_alert_score']}"]
     if rep.get("near"):
         lines += ["", "<b>Closest right now</b>"]
@@ -151,7 +153,8 @@ def build_status(rep: dict, cfg: dict, next_scan: float | None) -> str:
     if rep.get("api_errors"):
         lines.append(f"\n⚠️ {len(rep['api_errors'])} data source error(s) this scan; results may be partial.")
     if next_scan:
-        lines.append(f"\nNext scan {datetime.fromtimestamp(next_scan, ct).strftime('%-I:%M %p CT')}")
+        lines.append(f"\nScanning every {cfg['run'].get('interval_minutes', 15)} min · next status "
+                     f"{datetime.fromtimestamp(next_scan, ct).strftime('%-I:%M %p CT')}")
     return "\n".join(lines)
 
 
