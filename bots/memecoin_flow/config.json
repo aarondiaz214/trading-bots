@@ -1,30 +1,40 @@
 {
-  "_about": "Memecoin Flow Scanner - EARLY BIRD strategy. One discovery method (trading flow), one shared safety layer, alert-only. Two lanes: Final Stretch (still on the pump.fun curve, close to graduating) and Just Migrated (first hours on PumpSwap/Raydium/Meteora). Edit numbers here, not in the code.",
-
+  "_about": "Memecoin Flow Scanner - LAUNCH SCALP strategy. One discovery method (trading flow), one shared safety layer, alert-only. Finds pump.fun coins minutes after launch while still under $10K market cap, with real buying and a clean safety report, and sends a scalp plan. Edit numbers here, not in the code.",
   "discovery": {
-    "geckoterminal_dex_pages": { "pumpswap": 2, "pump-fun": 3 },
+    "geckoterminal_new_pool_pages": 4,
+    "new_pool_dexes": [
+      "pump-fun"
+    ],
+    "geckoterminal_dex_pages": {
+      "pump-fun": 2
+    },
     "geckoterminal_trending_pages": 1,
     "use_dexscreener_profiles": true,
     "use_dexscreener_boosts": true,
-    "allowed_dexscreener_dex_ids": ["pumpfun", "pumpswap", "raydium", "meteora"],
-    "_allowed_note": "pumpfun = Final Stretch lane (bonding curve). Brand-new launches are still filtered out by the market-cap floor and minimum age."
+    "allowed_dexscreener_dex_ids": [
+      "pumpfun",
+      "pumpswap",
+      "raydium",
+      "meteora"
+    ],
+    "_note": "Every pump.fun launch in GeckoTerminal's new-pools feed (about 20 a minute) goes on a watchlist and is re-checked every scan for its first 60 minutes, so the bot sees each coin the moment it gets real buying under $10K. pump-fun pages = the busiest curve coins; DexScreener profiles/boosts = devs paying for promotion.",
+    "watch_minutes": 60
   },
-
   "market_gates": {
-    "min_age_minutes": 3,
+    "min_age_minutes": 1,
     "max_age_hours": 24,
-    "min_liquidity_usd": 4000,
-    "min_fdv_usd": 10000,
-    "max_fdv_usd": 750000,
+    "min_liquidity_usd": 1500,
+    "min_fdv_usd": 3000,
+    "max_fdv_usd": 10000,
     "max_fdv_to_liquidity": 25,
-    "min_volume_h1_usd": 5000,
+    "min_volume_h1_usd": 3000,
     "min_volume_h6_usd": 0,
-    "min_txns_h1": 50,
-    "min_buy_sell_ratio_h1": 0.8,
-    "min_price_change_h1_pct": -30,
-    "min_unique_buyers_h1": 25
+    "min_txns_h1": 30,
+    "min_buy_sell_ratio_h1": 1.0,
+    "min_price_change_h1_pct": -20,
+    "min_unique_buyers_h1": 15,
+    "_note": "Under $10K a pump.fun curve holds roughly $1.5K-$5.5K, so the old $4K liquidity floor would block most of the range."
   },
-
   "safety_gates": {
     "require_mint_revoked": true,
     "require_freeze_revoked": true,
@@ -36,25 +46,32 @@
     "max_graph_insiders": 10,
     "block_on_danger_risks": true
   },
-
   "scoring": {
     "min_alert_score": 60,
     "parabolic_h1_pct": 400,
-    "breadth_full_buyers_h1": 150,
-    "breadth_full_txns_h1": 800
+    "breadth_full_buyers_h1": 80,
+    "breadth_full_txns_h1": 300
   },
-
   "run": {
-    "interval_minutes": 2,
+    "interval_minutes": 1,
     "status_every_minutes": 15,
     "send_status_every_scan": true,
     "rugcheck_cache_minutes": 10,
-    "max_safety_checks_per_run": 12,
+    "max_safety_checks_per_run": 8,
     "max_alerts_per_run": 3,
     "realert_cooldown_hours": 24,
     "send_chart": true,
     "chart_candle_minutes": 1,
-    "chart_candles": 120,
-    "risk_rule_text": "Early coins are the riskiest coins. Size every buy so a total loss costs 1-2% of your account at most. Take profit in thirds; never add to a loser."
+    "chart_candles": 60,
+    "risk_rule_text": "Launch coins are the riskiest coins there are; most go to zero. Size every scalp so a total loss costs 1-2% of your account at most, and follow the plan's stop and time limit.",
+    "max_live_curve_checks": 90
+  },
+  "scalp": {
+    "take_profit_1_pct": 30,
+    "take_profit_2_pct": 100,
+    "stop_loss_pct": 30,
+    "time_stop_minutes": 30,
+    "max_chase_pct": 15,
+    "_note": "From the first 24 alerts: median peak +45% about 16 min after the alert, median low -47%, 9 of 24 doubled. Re-check after more alerts."
   }
 }

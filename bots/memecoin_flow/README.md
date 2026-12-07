@@ -1,31 +1,34 @@
-# Memecoin Flow Scanner · Early Bird (alert only)
+# Memecoin Flow Scanner · Launch Scalp (alert only)
 
-**Objective:** catch Solana memecoins early: in the Final Stretch (still on the pump.fun curve, close to
-graduating) or in their first hours after migrating, while buying is strong and broad. Scans every 2 minutes,
-alerts the moment a coin passes everything, and sends a status message every 15 minutes, coins or not.
-Each alert has a score, chart, thesis, risks and one-tap links to every research tool. It never buys or sells.
+**Objective:** catch pump.fun coins minutes after launch, while still **under $10K market cap**, once real, broad
+buying shows up and the safety report is clean, and send a scalp plan. Scans every minute, alerts immediately,
+status message every 15 minutes, coins or not. It never buys or sells.
 
-## Early Bird rules (all in `config.json`)
+## How it finds launches
+Every minute it reads GeckoTerminal's new-pools feed (about 20 new pump.fun coins a minute) and puts each launch on a
+**watchlist for 60 minutes**. Every scan re-checks the whole watchlist through DexScreener (30 coins per call) and pulls
+live curve liquidity + unique buyers from GeckoTerminal for coins already in the $3K–$10K band.
 
-| Step | Rule | Why |
-|---|---|---|
-| Lanes | **Final Stretch** (pump.fun curve) + **Just Migrated** (PumpSwap / Raydium / Meteora) | Jairus: trade Final Stretch and Migrated, skip brand-new pairs |
-| Market cap | **$10K – $750K** | early, but past the brand-new launch phase |
-| Liquidity | **≥ $4K** (curve coins use GeckoTerminal's curve reserve) | DexScreener shows none for curve coins |
-| Age | **3 min – 24 h** | first day only |
-| Activity (1h) | volume ≥ $5K, ≥ 50 trades, ≥ 25 different buyers, buy/sell ≥ 0.8, not down > 30% | real, broad demand |
-| Thin pool | market cap ≤ 25x liquidity | exits still possible |
-| Safety (RugCheck) | mint + freeze revoked, LP/curve ≥ 90% locked, top 10 ≤ 30%, no wallet > 10%, creator ≤ 5%, ≤ 10 linked insiders, no danger flags | Blueprint checklist + InsightX cluster idea |
-| Score | momentum 25 · flow 25 · breadth 20 · safety 20 · presence 10; alert at **≥ 60** | ranking |
+## Launch Scalp rules (all in `config.json`)
 
-Data: GeckoTerminal (curve + PumpSwap pools, trending, buyers, candles), DexScreener (market data, paid profiles/boosts),
-RugCheck (safety, cached 10 min). All free, no API keys.
+| Step | Rule |
+|---|---|
+| Market cap | **$3K – $10K** (pump.fun launches start near $1.8K, so $3K means buying has started) |
+| Age | 1 min – 24 h (in practice the watchlist's first hour) |
+| Liquidity | ≥ $1.5K curve reserve (a curve under $10K only holds ~$1.5K–$5.5K) |
+| Activity (1h) | volume ≥ $3K, ≥ 30 trades, ≥ 15 different buyers, more buys than sells, not down > 20% |
+| Safety (RugCheck) | unchanged: mint + freeze revoked, curve/LP ≥ 90% locked, top 10 ≤ 30%, no wallet > 10%, creator ≤ 5%, ≤ 10 linked insiders, no danger flags |
+| Score | momentum 25 · flow 25 · breadth 20 · safety 20 · presence 10; alert at ≥ 60 |
+| Scalp plan | sell half at **+30%**, rest at **+100%**, stop **−30%**, out after **30 min**, skip if already up > 15% when you see it |
+
+Scalp numbers come from the first 24 alerts (Dec 7, 2026): median peak +45% about 16 minutes after the alert,
+median low −47%, 9 of 24 doubled, and the smallest market caps had the biggest runs. Re-check them as alerts pile up.
 
 ## Setup
 
 - Telegram bot: **@memecoin_flow_scannerbot** (its own bot, never shared with another strategy).
 - Secrets: `MEMECOIN_FLOW_BOT_TOKEN` (this bot's token) + the repo's shared `TELEGRAM_CHAT_ID`.
-- Workflow: `.github/workflows/memecoin-flow.yml`. Each run loops ~5.6 h: scans every 2 minutes, alerts immediately, and sends a status message every 15 minutes (coins found or not, plus the closest near-misses). The 15-minute schedule only restarts it. Memory in `state/memecoin_flow/`.
+- Workflow: `.github/workflows/memecoin-flow.yml`. Each run loops ~5.6 h: scans every minute, alerts immediately, and sends a status message every 15 minutes (coins found or not, plus the closest near-misses). The 15-minute schedule only restarts it. Memory in `state/memecoin_flow/`.
 - Run by hand: Actions → *Memecoin Flow Scanner* → Run workflow → `normal` (5.6 h loop), `once` (one scan), `test` (Telegram test), `dry` (one scan, print only).
 
 ## Run locally (from `bots/`)

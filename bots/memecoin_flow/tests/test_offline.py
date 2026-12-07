@@ -29,12 +29,11 @@ def addr(tag: str) -> str:
 
 COINS = {
     #  name     dex        age_h  liq     fdv      vol_h1  vol_h6  buys sells pc_h1  rug-profile
-    "GOOD":    ("pumpswap", 3.0, 60000, 600000, 150000, 400000, 900, 600, 65, "clean"),
-    "MINTY":   ("pumpswap", 5.0, 50000, 400000, 90000, 200000, 500, 400, 30, "mint"),
-    "THIN":    ("pumpswap", 2.0, 2500, 90000, 30000, 60000, 300, 200, 20, "clean"),
-    "CURVE":   ("pumpfun", 0.5, 8000, 26000, 40000, 45000, 500, 250, 90, "clean"),   # Final Stretch
-    "CLUSTER": ("raydium", 10.0, 80000, 300000, 120000, 300000, 700, 500, 40, "whale"),
-    "TOOBIG":  ("pumpswap", 6.0, 200000, 5000000, 400000, 900000, 900, 700, 20, "clean"),
+    "GOOD":    ("pumpfun",  0.3,  4500,   8000,   15000,  15000,  300, 150,  80, "clean"),   # launch scalp
+    "MINTY":   ("pumpfun",  0.5,  4000,   7000,    9000,   9000,  200, 120,  40, "mint"),
+    "THIN":    ("pumpfun",  0.2,   800,   2500,    2000,   2000,   40,  30,  10, "clean"),
+    "CLUSTER": ("pumpfun",  0.4,  4000,   9000,   12000,  12000,  250, 150,  60, "whale"),
+    "TOOBIG":  ("pumpswap", 6.0, 200000, 5000000, 400000, 900000, 900, 700,  20, "clean"),
 }
 
 
@@ -83,14 +82,16 @@ def build_fixture(now: float) -> dict:
                                         "transactions": {"h1": {"buyers": 420 if sym == "GOOD" else 150,
                                                                 "sellers": 200}}},
                          "relationships": {"base_token": {"data": {"id": "solana_" + addr("MINT" + sym)}},
-                                           "dex": {"data": {"id": "pumpswap"}}}})
+                                           "dex": {"data": {"id": "pump-fun" if dex == "pumpfun" else dex}}}})
         data[f"rugcheck.xyz/v1/tokens/{addr('MINT' + sym)}/report"] = rug_obj(sym, prof)
     # candles first: their URL also contains the pool path
     t0 = int(now) - 96 * 300
     data[f"pools/{addr('POOLGOOD')}/ohlcv/minute"] = {"data": {"attributes": {"ohlcv_list": [
         [t0 + i * 300, p := 0.0004 * (1 + 0.6 * i / 96 + 0.05 * math.sin(i / 4)), p * 1.03, p * 0.97, p * 1.01, 2000 + 40 * i]
         for i in range(96)]}}}
-    data["dexes/pumpswap/pools"] = {"data": gt_items}
+    data["pools/multi/"] = {"data": gt_items}
+    data["new_pools"] = {"data": gt_items}
+    data["dexes/pump-fun/pools"] = {"data": gt_items}
     data["trending_pools"] = {"data": []}
     data["token-profiles/latest/v1"] = [{"chainId": "solana", "tokenAddress": addr("MINTGOOD")}]
     data["token-boosts/latest/v1"] = []
@@ -113,17 +114,23 @@ class FlowScannerTest(unittest.TestCase):
     def tearDown(self):
         self.p1.stop(); self.p2.stop(); self.tmp.cleanup()
 
-    def test_early_bird_lanes(self):
+    def test_launch_scalp(self):
         rep = scanner.run(self.cfg, self.http, Telegram(token="", chat_id=""), dry=True, now=NOW)
-        self.assertEqual(sorted(a["symbol"] for a in rep["alerts"]), ["CURVE", "GOOD"])
-        curve = [a for a in rep["alerts"] if a["symbol"] == "CURVE"][0]
-        self.assertIn("Final Stretch", curve["tier"])           # liquidity came from GeckoTerminal's curve reserve
-        self.assertEqual(rep["lanes"].get("Final Stretch"), 1)
-        self.assertTrue(any("FDV" in r and "too high" in r for r in rep["rejects"]["TOOBIG"]))
+        self.assertEqual([a["symbol"] for a in rep["alerts"]], ["GOOD"])
+        self.assertIn("Launch Scalp", rep["alerts"][0]["tier"])      # liquidity came from GeckoTerminal's curve reserve
+        self.assertEqual(rep["lanes"].get("Launch"), 4)
         self.assertIn("mint authority still active", rep["rejects"]["MINTY"])
         self.assertTrue(any("liquidity" in r for r in rep["rejects"]["THIN"]))
         self.assertTrue(any("one wallet holds" in r for r in rep["rejects"]["CLUSTER"]))
-        self.assertGreaterEqual(rep["alerts"][0]["score"], 65)
+        self.assertTrue(any("too high" in r for r in rep["rejects"]["TOOBIG"]))
+
+    def test_scalp_plan_in_alert(self):
+        from memecoin_flow.analysis import parse_rugcheck, thesis
+        m = market_metrics(build_fixture(NOW)["/tokens/v1/solana/"][0], NOW)
+        plan = thesis(m, parse_rugcheck(rug_obj("GOOD", "clean")), self.cfg)["invalidation"]
+        self.assertIn("sell half at +30%", plan)
+        self.assertIn("stop at -30%", plan)
+        self.assertIn("out after 30 min", plan)
 
     def test_pool_vault_is_not_counted_as_a_whale(self):
         from memecoin_flow.analysis import parse_rugcheck
@@ -135,7 +142,7 @@ class FlowScannerTest(unittest.TestCase):
         tg = Telegram(token="", chat_id="")
         first = scanner.run(self.cfg, self.http, tg, dry=False, now=NOW)   # saves state (patched path)
         second = scanner.run(self.cfg, self.http, tg, dry=False, now=NOW + 600)
-        self.assertEqual(len(first["alerts"]), 2)
+        self.assertEqual(len(first["alerts"]), 1)
         self.assertEqual(len(second["alerts"]), 0)
 
     def test_chart_renders(self):
