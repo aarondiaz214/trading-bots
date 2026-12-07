@@ -130,7 +130,7 @@ class FlowScannerTest(unittest.TestCase):
         plan = thesis(m, parse_rugcheck(rug_obj("GOOD", "clean")), self.cfg)["invalidation"]
         self.assertIn("sell half at +30%", plan)
         self.assertIn("stop at -30%", plan)
-        self.assertIn("out after 30 min", plan)
+        self.assertIn("out after 10 min", plan)
 
     def test_pool_vault_is_not_counted_as_a_whale(self):
         from memecoin_flow.analysis import parse_rugcheck
