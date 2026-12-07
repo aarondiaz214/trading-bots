@@ -11,7 +11,7 @@ Alert and paper-trading tools for education only. Not financial advice.
 | **ETN** (`bots/etn`) | Natenberg × QML-Fourier volatility scan, DO / DUNNO / DON'T board | every 15 min while open | ntfy.sh/aarondiaz |
 | **HUBB v4** (`bots/hubb`) | Macro (FRED) + news brain picks the watchlist; technical analysis + Fourier-vs-IV edge; BUY CALL / BUY PUT alerts with chart and thesis, tuned for a $500 account | hourly 8:35 AM-2:35 PM | @hubb_options_scanner_aaron_bot |
 | **Trend Join v2** (`bots/trend_join`) | Gap-and-go day trades on **Alpaca paper** (rules in `rules.json`) | watchlist 8:15, cycles 9:05-2:35, flat 2:45, prefilter 5 PM | @trend_join_v2_aaron_bot |
-| **Memecoin Flow Scanner · Launch Scalp** (`bots/memecoin_flow`) | pump.fun launches under $4K market cap with real buying (60-min launch watchlist); RugCheck safety layer; 0-100 score; alert with a 10-minute scalp plan, chart and research links (alert only) | scans every 2 min, status every 15 min, 24/7 | @memecoin_flow_scannerbot |
+| **Memecoin Flow Scanner · Launch Scalp** (`bots/memecoin_flow`) | pump.fun launches under $4K market cap with real buying (60-min launch watchlist); RugCheck safety layer; 0-100 score; alert with a 10-minute scalp plan, chart and research links (alert only) | scans every minute, status every 15 min, 24/7 | @memecoin_flow_scannerbot |
 
 ## Secrets (Settings → Secrets and variables → Actions)
 | Name | Used by |
