@@ -1,5 +1,5 @@
 {
-  "_about": "Memecoin Flow Scanner - LAUNCH SCALP strategy. One discovery method (trading flow), one shared safety layer, alert-only. Finds pump.fun coins minutes after launch while still under $10K market cap, with real buying and a clean safety report, and sends a scalp plan. Edit numbers here, not in the code.",
+  "_about": "Memecoin Flow Scanner - LAUNCH SCALP under $4K. One discovery method (trading flow), one shared safety layer, alert-only. Catches pump.fun coins right after launch, still under $4K market cap and well before graduation, once real buying shows up and the safety report is clean. Edit numbers here, not in the code.",
   "discovery": {
     "geckoterminal_new_pool_pages": 4,
     "new_pool_dexes": [
@@ -21,11 +21,11 @@
     "watch_minutes": 60
   },
   "market_gates": {
-    "min_age_minutes": 1,
+    "min_age_minutes": 0,
     "max_age_hours": 24,
-    "min_liquidity_usd": 1500,
-    "min_fdv_usd": 3000,
-    "max_fdv_usd": 10000,
+    "min_liquidity_usd": 1000,
+    "min_fdv_usd": 2000,
+    "max_fdv_usd": 4000,
     "max_fdv_to_liquidity": 25,
     "min_volume_h1_usd": 3000,
     "min_volume_h6_usd": 0,
@@ -33,7 +33,7 @@
     "min_buy_sell_ratio_h1": 1.0,
     "min_price_change_h1_pct": -20,
     "min_unique_buyers_h1": 15,
-    "_note": "Under $10K a pump.fun curve holds roughly $1.5K-$5.5K, so the old $4K liquidity floor would block most of the range."
+    "_note": "pump.fun coins launch near $1.8K market cap; $2K means the first buys are in. Under $4K a curve holds about $1.2K-$2.5K, so liquidity floor is $1K. Activity floors (30 trades, 15 buyers, $3K volume, buys > sells) are unchanged."
   },
   "safety_gates": {
     "require_mint_revoked": true,
@@ -53,7 +53,7 @@
     "breadth_full_txns_h1": 300
   },
   "run": {
-    "interval_minutes": 1,
+    "interval_minutes": 2,
     "status_every_minutes": 15,
     "send_status_every_scan": true,
     "rugcheck_cache_minutes": 10,
@@ -68,10 +68,10 @@
   },
   "scalp": {
     "take_profit_1_pct": 30,
-    "take_profit_2_pct": 100,
+    "take_profit_2_pct": 75,
     "stop_loss_pct": 30,
-    "time_stop_minutes": 30,
+    "time_stop_minutes": 10,
     "max_chase_pct": 15,
-    "_note": "From the first 24 alerts: median peak +45% about 16 min after the alert, median low -47%, 9 of 24 doubled. Re-check after more alerts."
+    "_note": "From the last 30 alerts (Dec 7, 2026): Launch Scalp alerts peaked at a median +82% about 2 minutes after the alert, 15 of 21 reached +30%, 7 doubled, then most sat near -44%. The six alerts at or under ~$4K peaked +82% to +166% (5 of 6) within 0-4 minutes. Hence the faster exit: 10-minute time stop and a +75% second target."
   }
 }
