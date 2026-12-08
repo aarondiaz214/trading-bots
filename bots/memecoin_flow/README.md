@@ -1,6 +1,6 @@
-# Memecoin Flow Scanner · Launch Scalp under $4K (alert only)
+# Memecoin Flow Scanner · Launch Scalp $2K–$7K (alert only)
 
-**Objective:** catch pump.fun coins right after launch, while still **under $4K market cap** and long before
+**Objective:** catch pump.fun coins right after launch, while still **$2K–$7K market cap** with at least $3K of curve liquidity, long before
 graduation, once real, broad buying shows up and the safety report is clean, and send a fast scalp plan.
 Scans every minute, alerts immediately, status message every 15 minutes, coins or not. It never buys or sells.
 
@@ -13,9 +13,9 @@ live curve liquidity + unique buyers from GeckoTerminal for coins inside the ban
 
 | Step | Rule |
 |---|---|
-| Market cap | **$2K – $4K** (launches start near $1.8K, so $2K means the first buys are in) |
+| Market cap | **$2K – $7K** (launches start near $1.8K, so $2K means the first buys are in) |
 | Age | 0 – 24 h (in practice minutes) |
-| Liquidity | ≥ $1K curve reserve (a curve under $4K holds about $1.2K–$2.5K) |
+| Liquidity | ≥ **$3K** curve reserve (raised from $1K on Dec 8 because thin curves rugged fast) |
 | Activity (1h) | unchanged: volume ≥ $3K, ≥ 30 trades, ≥ 15 different buyers, more buys than sells, not down > 20% |
 | Safety (RugCheck) | unchanged: mint + freeze revoked, curve/LP ≥ 90% locked, top 10 ≤ 30%, no wallet > 10%, creator ≤ 5%, ≤ 10 linked insiders, no danger flags |
 | Score | momentum 25 · flow 25 · breadth 20 · safety 20 · presence 10; alert at ≥ 60 |
