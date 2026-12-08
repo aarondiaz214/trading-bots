@@ -1,5 +1,5 @@
 {
-  "_about": "Memecoin Flow Scanner - LAUNCH SCALP under $4K. One discovery method (trading flow), one shared safety layer, alert-only. Catches pump.fun coins right after launch, still under $4K market cap and well before graduation, once real buying shows up and the safety report is clean. Edit numbers here, not in the code.",
+  "_about": "Memecoin Flow Scanner - LAUNCH SCALP $2K-$7K. One discovery method (trading flow), one shared safety layer, alert-only. Catches pump.fun coins right after launch, still $2K-$7K market cap and well before graduation, once real buying shows up and the safety report is clean. Edit numbers here, not in the code.",
   "discovery": {
     "geckoterminal_new_pool_pages": 4,
     "new_pool_dexes": [
@@ -23,9 +23,9 @@
   "market_gates": {
     "min_age_minutes": 0,
     "max_age_hours": 24,
-    "min_liquidity_usd": 1000,
+    "min_liquidity_usd": 3000,
     "min_fdv_usd": 2000,
-    "max_fdv_usd": 4000,
+    "max_fdv_usd": 7000,
     "max_fdv_to_liquidity": 25,
     "min_volume_h1_usd": 3000,
     "min_volume_h6_usd": 0,
@@ -33,7 +33,7 @@
     "min_buy_sell_ratio_h1": 1.0,
     "min_price_change_h1_pct": -20,
     "min_unique_buyers_h1": 15,
-    "_note": "pump.fun coins launch near $1.8K market cap; $2K means the first buys are in. Under $4K a curve holds about $1.2K-$2.5K, so liquidity floor is $1K. Activity floors (30 trades, 15 buyers, $3K volume, buys > sells) are unchanged."
+    "_note": "Market cap $2K-$7K with at least $3K of curve liquidity: still early, but a deeper curve than the $1K floor that let thin coins rug fast (Dec 8, 2026). Activity floors (30 trades, 15 buyers, $3K volume, buys > sells) unchanged."
   },
   "safety_gates": {
     "require_mint_revoked": true,

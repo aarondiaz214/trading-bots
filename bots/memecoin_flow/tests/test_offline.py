@@ -29,10 +29,10 @@ def addr(tag: str) -> str:
 
 COINS = {
     #  name     dex        age_h  liq     fdv      vol_h1  vol_h6  buys sells pc_h1  rug-profile
-    "GOOD":    ("pumpfun",  0.05, 2200,   3500,   12000,  12000,  250, 120,  80, "clean"),   # just launched
-    "MINTY":   ("pumpfun",  0.1,  2000,   3200,    9000,   9000,  200, 120,  40, "mint"),
+    "GOOD":    ("pumpfun",  0.05, 3500,   5500,   12000,  12000,  250, 120,  80, "clean"),   # just launched
+    "MINTY":   ("pumpfun",  0.1,  3200,   5000,    9000,   9000,  200, 120,  40, "mint"),
     "THIN":    ("pumpfun",  0.02,  600,   1500,    2000,   2000,   40,  30,  10, "clean"),
-    "CLUSTER": ("pumpfun",  0.1,  2300,   3800,   12000,  12000,  250, 150,  60, "whale"),
+    "CLUSTER": ("pumpfun",  0.1,  3400,   6000,   12000,  12000,  250, 150,  60, "whale"),
     "TOOBIG":  ("pumpswap", 6.0, 200000, 5000000, 400000, 900000, 900, 700,  20, "clean"),
 }
 

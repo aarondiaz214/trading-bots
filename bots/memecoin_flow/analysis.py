@@ -225,7 +225,7 @@ def score(m: dict, s: dict, cfg: dict) -> tuple[int, dict]:
 def tier(m: dict) -> str:
     """Early Bird lane first; the Blueprint's DexScreener tiers once a coin is bigger."""
     if m.get("lane") == "Launch":
-        return "Launch Scalp · under $4K, on the pump.fun curve"
+        return "Launch Scalp · $2K-$7K, on the pump.fun curve"
     if m["fdv"] < 100e3 or m["age_h"] < 1:
         return "Early Bird · Just Migrated"
     age = m["age_h"]
