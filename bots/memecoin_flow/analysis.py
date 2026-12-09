@@ -294,6 +294,9 @@ def thesis(m: dict, s: dict, cfg: dict) -> dict:
     if m.get("dev_buy_pct") is not None:
         why.append(f"Live feed: dev bought {m['dev_buy_pct']:.1f}% of supply at launch; this creator has launched "
                    f"{m.get('creator_launches', 1)} coin(s) since the bot started watching.")
+    if m.get("launch_block_buys") is not None:
+        why.append(f"On-chain launch check: {m['launch_block_buys']} buys in the creation block, "
+                   f"{m['first_5s_buys']} in the first 5 seconds.")
     if s["creator_pct"] == 0:
         risks.append("Creator wallet holds 0%: the dev already sold (or never bought).")
     if s["flagged_insiders"]:

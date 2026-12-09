@@ -182,6 +182,26 @@ class FlowScannerTest(unittest.TestCase):
         self.assertEqual([a["symbol"] for a in rep2["alerts"]], ["GOOD"])     # 2% dev buy, 1 launch: passes
         self.assertTrue(rep2["live_feed"]["launches"] == 1)
 
+    def _sigs(self, slot0, t0, same_block, first5, later):
+        rows = [{"signature": f"s{i}", "slot": slot0 + 20, "blockTime": t0 + 60, "err": None} for i in range(later)]
+        rows += [{"signature": f"f{i}", "slot": slot0 + 3, "blockTime": t0 + 2, "err": None} for i in range(first5)]
+        rows += [{"signature": f"b{i}", "slot": slot0, "blockTime": t0, "err": None} for i in range(same_block)]
+        rows += [{"signature": "create", "slot": slot0, "blockTime": t0, "err": None}]
+        return {"result": rows}
+
+    def test_chain_check_blocks_bundled_launch(self):
+        key = f"rpc:getSignaturesForAddress:{addr('MINTGOOD')}"
+        self.http.data[key] = self._sigs(1000, int(NOW) - 900, same_block=4, first5=1, later=50)
+        rep = scanner.run(self.cfg, self.http, Telegram(token="", chat_id=""), dry=True, now=NOW)
+        self.assertEqual(rep["alerts"], [])
+        self.assertIn("bundled launch: 4 buys in the same block", rep["rejects"]["GOOD"][0])
+        self.http.data[key] = self._sigs(1000, int(NOW) - 900, same_block=0, first5=35, later=50)
+        rep = scanner.run(self.cfg, self.http, Telegram(token="", chat_id=""), dry=True, now=NOW)
+        self.assertIn("sniped: 35 buys in the first 5 seconds", rep["rejects"]["GOOD"][0])
+        self.http.data[key] = self._sigs(1000, int(NOW) - 900, same_block=1, first5=3, later=50)
+        rep = scanner.run(self.cfg, self.http, Telegram(token="", chat_id=""), dry=True, now=NOW)
+        self.assertEqual([a["symbol"] for a in rep["alerts"]], ["GOOD"])   # light sniping is normal: passes
+
     def test_pool_vault_is_not_counted_as_a_whale(self):
         from memecoin_flow.analysis import parse_rugcheck
         s = parse_rugcheck(rug_obj("GOOD", "clean"))

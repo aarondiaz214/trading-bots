@@ -24,6 +24,7 @@ unique buyers from GeckoTerminal for coins inside the band.
 | Holders | at least 30 (RugCheck) |
 | Serial launchers | **blocked** if the creator launched more than 3 coins while the bot was watching (live feed) |
 | Dev buy at launch | **blocked** above 10% of supply (live feed) |
+| Bundles & snipers (Solana RPC) | **blocked**: more than 2 buys in the creation block, or more than 30 buys in the first 5 seconds. Free on-chain check, the same data Trojan/Aliens/GMGN show |
 | Safety (RugCheck) | unchanged: mint + freeze revoked, curve/LP ≥ 90% locked, top 10 ≤ 30%, no wallet > 10%, creator ≤ 5%, ≤ 10 linked insiders, no danger flags |
 | Score | momentum 25 · flow 25 · breadth 20 · safety 20 · presence 10; alert at ≥ 60 |
 | Scalp plan | sell half at **+30%**, rest at **+75%**, stop **−30%**, out after **10 min**, skip if already up > 15% |
