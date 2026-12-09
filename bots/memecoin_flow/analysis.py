@@ -102,7 +102,16 @@ def market_gate(m: dict, g: dict) -> list[str]:
         fails.append(f"buy/sell {m['bs_ratio_h1']:.2f}")
     if m["pc_h1"] < g["min_price_change_h1_pct"]:
         fails.append(f"dumping {m['pc_h1']:.0f}% 1h")
+    if g.get("block_m5_sellers_over_buyers") and m["sells_m5"] > m["buys_m5"]:
+        fails.append(f"sellers outnumber buyers last 5m ({m['sells_m5']} vs {m['buys_m5']})")
+    if m["pc_m5"] < g.get("min_price_change_m5_pct", -100):
+        fails.append(f"dumping {m['pc_m5']:.0f}% in 5m")
     return fails
+
+
+def norm_name(x) -> str:
+    """Lower-case letters/digits only, so 'IBEX', '$ibex' and 'I.B.E.X' all match."""
+    return "".join(ch for ch in str(x or "").lower() if ch.isalnum())
 
 
 def buyers_gate(m: dict, g: dict) -> list[str]:
@@ -160,6 +169,7 @@ def parse_rugcheck(rep: dict | None) -> dict:
         "danger": [r.get("name") for r in risks if str(r.get("level", "")).lower() == "danger"],
         "warn": [r.get("name") for r in risks if str(r.get("level", "")).lower() == "warn"],
         "holders_total": rep.get("totalHolders"),
+        "risk_names": [str(r.get("name", "")) for r in risks],
     }
 
 
@@ -187,6 +197,12 @@ def safety_gate(s: dict, g: dict) -> list[str]:
         fails.append(f"{s['graph_insiders']} linked insider wallets")
     if g["block_on_danger_risks"] and s["danger"]:
         fails.append("danger flags: " + ", ".join(s["danger"]))
+    blocked = {n.lower() for n in g.get("block_risk_names", [])}
+    hits = [n for n in s.get("risk_names", []) if n.lower() in blocked]
+    if hits:
+        fails.append("RugCheck: " + ", ".join(hits))
+    if s.get("holders_total") is not None and s["holders_total"] < g.get("min_total_holders", 0):
+        fails.append(f"only {s['holders_total']} holders")
     return fails
 
 
@@ -275,6 +291,8 @@ def thesis(m: dict, s: dict, cfg: dict) -> dict:
         risks.append(f"{m['boosts']} paid DexScreener boosts active: promotion, not proof.")
     for w in s["warn"][:4]:
         risks.append(f"RugCheck warning: {w}.")
+    if s["creator_pct"] == 0:
+        risks.append("Creator wallet holds 0%: the dev already sold (or never bought).")
     if s["flagged_insiders"]:
         risks.append(f"{s['flagged_insiders']} top holders flagged as insiders.")
     if m.get("lane") == "Launch":

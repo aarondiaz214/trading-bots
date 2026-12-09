@@ -33,7 +33,9 @@
     "min_buy_sell_ratio_h1": 1.0,
     "min_price_change_h1_pct": -20,
     "min_unique_buyers_h1": 15,
-    "_note": "Market cap $2K-$7K with at least $3K of curve liquidity: still early, but a deeper curve than the $1K floor that let thin coins rug fast (Dec 8, 2026). Activity floors (30 trades, 15 buyers, $3K volume, buys > sells) unchanged."
+    "_note": "Market cap $2K-$7K with at least $3K of curve liquidity: still early, but a deeper curve than the $1K floor that let thin coins rug fast (Dec 8, 2026). Activity floors (30 trades, 15 buyers, $3K volume, buys > sells) unchanged.",
+    "block_m5_sellers_over_buyers": true,
+    "min_price_change_m5_pct": -15
   },
   "safety_gates": {
     "require_mint_revoked": true,
@@ -44,7 +46,11 @@
     "max_creator_pct": 5,
     "max_rugcheck_score_normalised": 70,
     "max_graph_insiders": 10,
-    "block_on_danger_risks": true
+    "block_on_danger_risks": true,
+    "block_risk_names": [
+      "Copycat token"
+    ],
+    "min_total_holders": 30
   },
   "scoring": {
     "min_alert_score": 60,
@@ -73,5 +79,11 @@
     "time_stop_minutes": 10,
     "max_chase_pct": 15,
     "_note": "From the last 30 alerts (Dec 7, 2026): Launch Scalp alerts peaked at a median +82% about 2 minutes after the alert, 15 of 21 reached +30%, 7 doubled, then most sat near -44%. The six alerts at or under ~$4K peaked +82% to +166% (5 of 6) within 0-4 minutes. Hence the faster exit: 10-minute time stop and a +75% second target."
+  },
+  "copycat": {
+    "enabled": true,
+    "check_dexscreener": true,
+    "own_alerts_hours": 24,
+    "_note": "Blocks a coin when an older, different token already uses its ticker or name (DexScreener search), when we already alerted a same-name coin in the last 24 h, or when RugCheck flags 'Copycat token'. About 36% of pump.fun coins reuse an earlier coin's exact name and ticker."
   }
 }

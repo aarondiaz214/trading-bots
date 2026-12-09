@@ -34,6 +34,8 @@ COINS = {
     "THIN":    ("pumpfun",  0.02,  600,   1500,    2000,   2000,   40,  30,  10, "clean"),
     "CLUSTER": ("pumpfun",  0.1,  3400,   6000,   12000,  12000,  250, 150,  60, "whale"),
     "TOOBIG":  ("pumpswap", 6.0, 200000, 5000000, 400000, 900000, 900, 700,  20, "clean"),
+    "COPY":    ("pumpfun",  0.05, 3500,   5500,   12000,  12000,  250, 120,  80, "clean"),   # older COPY exists
+    "DUMPY":   ("pumpfun",  0.05, 3500,   5500,   12000,  12000,  250, 120,  80, "clean"),   # 5m sellers > buyers
 }
 
 
@@ -89,6 +91,12 @@ def build_fixture(now: float) -> dict:
     data[f"pools/{addr('POOLGOOD')}/ohlcv/minute"] = {"data": {"attributes": {"ohlcv_list": [
         [t0 + i * 300, p := 0.0004 * (1 + 0.6 * i / 96 + 0.05 * math.sin(i / 4)), p * 1.03, p * 0.97, p * 1.01, 2000 + 40 * i]
         for i in range(96)]}}}
+    for pr in pairs:
+        if pr["baseToken"]["symbol"] == "DUMPY":
+            pr["txns"]["m5"] = {"buys": 5, "sells": 18}
+    data["search?q=COPY"] = {"pairs": [{"chainId": "solana", "baseToken": {"address": addr("ORIGCOPY"), "symbol": "COPY",
+                                        "name": "Copy Original"}, "pairCreatedAt": int((now - 86400) * 1000), "marketCap": 2500000}]}
+    data["latest/dex/search"] = {"pairs": []}
     data["pools/multi/"] = {"data": gt_items}
     data["new_pools"] = {"data": gt_items}
     data["dexes/pump-fun/pools"] = {"data": gt_items}
@@ -109,16 +117,19 @@ class FlowScannerTest(unittest.TestCase):
         # keep the real state folder untouched
         self.p1 = mock.patch.object(scanner, "STATE", Path(self.tmp.name) / "seen.json")
         self.p2 = mock.patch.object(scanner, "LAST_RUN", Path(self.tmp.name) / "last.json")
-        self.p1.start(); self.p2.start()
+        self.p3 = mock.patch.object(scanner, "ALERTED_NAMES", Path(self.tmp.name) / "names.json")
+        self.p1.start(); self.p2.start(); self.p3.start()
 
     def tearDown(self):
-        self.p1.stop(); self.p2.stop(); self.tmp.cleanup()
+        self.p1.stop(); self.p2.stop(); self.p3.stop(); self.tmp.cleanup()
 
     def test_launch_scalp(self):
         rep = scanner.run(self.cfg, self.http, Telegram(token="", chat_id=""), dry=True, now=NOW)
         self.assertEqual([a["symbol"] for a in rep["alerts"]], ["GOOD"])
         self.assertIn("Launch Scalp", rep["alerts"][0]["tier"])      # liquidity came from GeckoTerminal's curve reserve
-        self.assertEqual(rep["lanes"].get("Launch"), 4)
+        self.assertEqual(rep["lanes"].get("Launch"), 6)
+        self.assertTrue(any("copycat of older $COPY" in r for r in rep["rejects"]["COPY"]))
+        self.assertTrue(any("sellers outnumber buyers last 5m" in r for r in rep["rejects"]["DUMPY"]))
         self.assertIn("mint authority still active", rep["rejects"]["MINTY"])
         self.assertTrue(any("liquidity" in r for r in rep["rejects"]["THIN"]))
         self.assertTrue(any("one wallet holds" in r for r in rep["rejects"]["CLUSTER"]))
@@ -131,6 +142,14 @@ class FlowScannerTest(unittest.TestCase):
         self.assertIn("sell half at +30%", plan)
         self.assertIn("stop at -30%", plan)
         self.assertIn("out after 10 min", plan)
+
+    def test_copycat_of_our_own_alert_and_rugcheck_flag(self):
+        from memecoin_flow.analysis import parse_rugcheck, safety_gate
+        m = market_metrics(build_fixture(NOW)["/tokens/v1/solana/"][0], NOW)
+        names = {"good": {"mint": "someOtherMint", "symbol": "GOOD", "t": NOW - 3600}}
+        self.assertIn("already alerted", scanner.copycat_reason(self.http, m, self.cfg, names, NOW))
+        rep = rug_obj("GOOD", "clean"); rep["risks"].append({"name": "Copycat token", "level": "warn"})
+        self.assertIn("RugCheck: Copycat token", safety_gate(parse_rugcheck(rep), self.cfg["safety_gates"]))
 
     def test_pool_vault_is_not_counted_as_a_whale(self):
         from memecoin_flow.analysis import parse_rugcheck
