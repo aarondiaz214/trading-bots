@@ -151,6 +151,10 @@ def build_status(rep: dict, cfg: dict, next_scan: float | None) -> str:
             link = f"https://dexscreener.com/solana/{x['pair']}"
             lines.append(f'• <a href="{e(link, quote=True)}">${e(x["symbol"])}</a> MC {money(x["fdv"])} · '
                          f'liq {money(x["liq"])} · 1h {x["pc_h1"]:+.0f}%\n   ↳ {e(x["why"])}')
+    lf = rep.get("live_feed")
+    if lf:
+        lines.append(f"Live feed (PumpPortal): {'connected' if lf['connected'] else 'reconnecting'} · "
+                     f"{lf['launches']} launches seen")
     if rep.get("api_errors"):
         lines.append(f"\n⚠️ {len(rep['api_errors'])} data source error(s) this scan; results may be partial.")
     if next_scan:

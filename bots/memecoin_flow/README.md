@@ -5,9 +5,11 @@ graduation, once real, broad buying shows up and the safety report is clean, and
 Scans every minute, alerts immediately, status message every 15 minutes, coins or not. It never buys or sells.
 
 ## How it finds launches
-Every scan reads GeckoTerminal's new-pools feed (about 20 new pump.fun coins a minute) and puts each launch on a
-**watchlist for 60 minutes**. Every scan re-checks the whole watchlist through DexScreener (30 coins per call) and pulls
-live curve liquidity + unique buyers from GeckoTerminal for coins inside the band.
+**Live feed (PumpPortal, free, no key):** a websocket stays open for the whole run and streams every pump.fun
+launch and graduation the moment it lands on-chain. Each launch goes straight onto a **60-minute watchlist**, and
+the feed also gives the creator wallet and the dev's first buy. GeckoTerminal's new-pools feed stays on as a backup.
+Every scan re-checks the whole watchlist through DexScreener (30 coins per call) and pulls live curve liquidity +
+unique buyers from GeckoTerminal for coins inside the band.
 
 ## Rules (all in `config.json`)
 
@@ -17,9 +19,11 @@ live curve liquidity + unique buyers from GeckoTerminal for coins inside the ban
 | Age | 0 – 24 h (in practice minutes) |
 | Liquidity | ≥ **$3K** curve reserve (raised from $1K on Dec 8 because thin curves rugged fast) |
 | Activity (1h) | unchanged: volume ≥ $3K, ≥ 30 trades, ≥ 15 different buyers, more buys than sells, not down > 20% |
-| Copycats | **blocked**: an older, different token already uses the same ticker or name (DexScreener search), we already alerted a same-name coin in the last 24 h, or RugCheck flags "Copycat token" |
+| Copycats | **blocked**: an older, different token already uses the same ticker or name (DexScreener search), we already alerted a same-name coin in the last 24 h, or RugCheck flags "Copycat token", or the live feed saw an earlier coin with that name |
 | Last 5 minutes | **blocked** if sellers outnumber buyers, or price is down more than 15% |
 | Holders | at least 30 (RugCheck) |
+| Serial launchers | **blocked** if the creator launched more than 3 coins while the bot was watching (live feed) |
+| Dev buy at launch | **blocked** above 10% of supply (live feed) |
 | Safety (RugCheck) | unchanged: mint + freeze revoked, curve/LP ≥ 90% locked, top 10 ≤ 30%, no wallet > 10%, creator ≤ 5%, ≤ 10 linked insiders, no danger flags |
 | Score | momentum 25 · flow 25 · breadth 20 · safety 20 · presence 10; alert at ≥ 60 |
 | Scalp plan | sell half at **+30%**, rest at **+75%**, stop **−30%**, out after **10 min**, skip if already up > 15% |
