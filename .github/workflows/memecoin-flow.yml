@@ -41,6 +41,7 @@ jobs:
           COMMIT_STATE_CMD: cd "${{ github.workspace }}" && bash scripts/commit_state.sh state/memecoin_flow
           MEMECOIN_FLOW_BOT_TOKEN: ${{ secrets.MEMECOIN_FLOW_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
           PYTHONUNBUFFERED: "1"
         run: |
           MODE="${{ inputs.mode || 'normal' }}"
