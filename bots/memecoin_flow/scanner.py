@@ -19,7 +19,7 @@ from pathlib import Path
 
 from . import sources as src
 from .alerts import Telegram, build_message, build_status, make_chart
-from .analysis import (buyers_gate, market_gate, market_metrics, parse_rugcheck, safety_gate, score, thesis,
+from .analysis import (money, norm_name, buyers_gate, market_gate, market_metrics, parse_rugcheck, safety_gate, score, thesis,
                        tier)
 
 HERE = Path(__file__).parent
@@ -31,6 +31,7 @@ WATCH: dict[str, float] = {}
 STATE_DIR = Path(os.environ.get("BOT_STATE_DIR") or HERE.parent.parent / "state" / "memecoin_flow")
 STATE = STATE_DIR / "seen.json"
 LAST_RUN = STATE_DIR / "last_run.json"
+ALERTED_NAMES = STATE_DIR / "alerted_names.json"
 
 
 def load_json(p: Path, default):
@@ -59,11 +60,41 @@ def discover(http: src.Http, cfg: dict, now: float | None = None) -> tuple[dict[
     return gt_info, ds_tags
 
 
+def copycat_reason(http: src.Http, m: dict, cfg: dict, names: dict, now: float) -> str | None:
+    """A coin is a copycat if an older, different token already uses its ticker or name:
+    one we alerted on in the last N hours, or any older Solana pair DexScreener knows about."""
+    cc = cfg.get("copycat", {})
+    if not cc.get("enabled"):
+        return None
+    keys = {k for k in (norm_name(m["symbol"]), norm_name(m["name"])) if len(k) >= 2}
+    window = cc.get("own_alerts_hours", 24) * 3600
+    for k in keys:
+        prev = names.get(k)
+        if prev and prev["mint"] != m["mint"] and now - prev["t"] < window:
+            return f"copycat: ${prev['symbol']} already alerted (different coin)"
+    if cc.get("check_dexscreener"):
+        born = now - m["age_h"] * 3600
+        for q in dict.fromkeys([m["symbol"], m["name"]]):
+            for p in src.ds_search(http, q):
+                b = p.get("baseToken") or {}
+                if p.get("chainId") != "solana" or b.get("address") == m["mint"]:
+                    continue
+                if not ({norm_name(b.get("symbol")), norm_name(b.get("name"))} & keys):
+                    continue
+                created = float(p.get("pairCreatedAt") or 0) / 1000
+                if created and created < born - 60:
+                    mc = float(p.get("marketCap") or p.get("fdv") or 0)
+                    return f"copycat of older ${b.get('symbol')} ({money(mc)} MC)"
+    return None
+
+
 def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = None) -> dict:
     now = now or time.time()
     seen: dict = load_json(STATE, {})
     cooldown = cfg["run"]["realert_cooldown_hours"] * 3600
     seen = {k: v for k, v in seen.items() if now - v < 7 * 86400}  # keep the file small
+    names: dict = load_json(ALERTED_NAMES, {})
+    names = {k: v for k, v in names.items() if now - v.get("t", 0) < 3 * 86400}
 
     gt_info, ds_tags = discover(http, cfg, now)
     universe = list(dict.fromkeys(list(gt_info) + list(ds_tags) + list(WATCH)))
@@ -130,6 +161,11 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
             report["rejects"][m["symbol"]] = bfail
             near(m, 1, bfail[0])
             continue
+        cc = copycat_reason(http, m, cfg, names, now)
+        if cc:
+            report["rejects"][m["symbol"]] = [cc]
+            near(m, 1, cc)
+            continue
         s = parse_rugcheck(src.rc_report(http, m["mint"], cfg["run"].get("rugcheck_cache_minutes", 0)))
         sfail = safety_gate(s, cfg["safety_gates"])
         if sfail:
@@ -160,6 +196,9 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
         else:
             tg.send(text, chart, caption)
         seen[m["mint"]] = now
+        for k in (norm_name(m["symbol"]), norm_name(m["name"])):
+            if len(k) >= 2:
+                names[k] = {"mint": m["mint"], "symbol": m["symbol"], "t": now}
         report["alerts"].append({"symbol": m["symbol"], "mint": m["mint"], "score": sc, "tier": tname,
                                  "price": m["price_usd"], "fdv": m["fdv"], "liq": m["liq"]})
 
@@ -170,6 +209,7 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
     if not dry:
         STATE.parent.mkdir(parents=True, exist_ok=True)
         STATE.write_text(json.dumps(seen, indent=0))
+        ALERTED_NAMES.write_text(json.dumps(names, indent=0))
         LAST_RUN.write_text(json.dumps(report, indent=1))
     return report
 

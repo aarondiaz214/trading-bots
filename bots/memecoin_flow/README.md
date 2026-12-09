@@ -17,6 +17,9 @@ live curve liquidity + unique buyers from GeckoTerminal for coins inside the ban
 | Age | 0 – 24 h (in practice minutes) |
 | Liquidity | ≥ **$3K** curve reserve (raised from $1K on Dec 8 because thin curves rugged fast) |
 | Activity (1h) | unchanged: volume ≥ $3K, ≥ 30 trades, ≥ 15 different buyers, more buys than sells, not down > 20% |
+| Copycats | **blocked**: an older, different token already uses the same ticker or name (DexScreener search), we already alerted a same-name coin in the last 24 h, or RugCheck flags "Copycat token" |
+| Last 5 minutes | **blocked** if sellers outnumber buyers, or price is down more than 15% |
+| Holders | at least 30 (RugCheck) |
 | Safety (RugCheck) | unchanged: mint + freeze revoked, curve/LP ≥ 90% locked, top 10 ≤ 30%, no wallet > 10%, creator ≤ 5%, ≤ 10 linked insiders, no danger flags |
 | Score | momentum 25 · flow 25 · breadth 20 · safety 20 · presence 10; alert at ≥ 60 |
 | Scalp plan | sell half at **+30%**, rest at **+75%**, stop **−30%**, out after **10 min**, skip if already up > 15% |

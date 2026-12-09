@@ -196,6 +196,13 @@ def ds_best_pairs(http: Http, mints: list[str], allowed_dex: list[str]) -> dict[
     return best
 
 
+def ds_search(http: Http, q: str) -> list[dict]:
+    """DexScreener pair search by name/symbol (used to spot copycat tokens)."""
+    from urllib.parse import quote
+    js = http.get_json(f"{DS}/latest/dex/search?q={quote(q)}")
+    return (js or {}).get("pairs") or []
+
+
 # ---------------------------------------------------------------- RugCheck
 _RC_CACHE: dict[str, tuple[float, dict]] = {}
 
