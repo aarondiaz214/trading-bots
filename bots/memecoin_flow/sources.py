@@ -57,6 +57,35 @@ class Http:
         return None
 
 
+def _post_json(self, url: str, body: dict, retries: int = 3):
+    for attempt in range(retries):
+        wait = self.min_gap - (time.time() - self._last)
+        if wait > 0:
+            time.sleep(wait)
+        self._last = time.time()
+        self.calls += 1
+        try:
+            r = self.s.post(url, json=body, timeout=self.timeout)
+        except requests.RequestException as e:
+            self.errors.append(f"{url}: {e}")
+            time.sleep(1.5 * (attempt + 1))
+            continue
+        if r.status_code == 200:
+            try:
+                return r.json()
+            except ValueError:
+                return None
+        if r.status_code in (429, 500, 502, 503, 504):
+            time.sleep(3 * (attempt + 1))
+            continue
+        self.errors.append(f"{url}: HTTP {r.status_code}")
+        return None
+    return None
+
+
+Http.post_json = _post_json
+
+
 class FixtureHttp(Http):
     """Offline mode for tests: answers from a JSON file of {url_key: payload}."""
 
@@ -70,6 +99,11 @@ class FixtureHttp(Http):
             if url.endswith(key) or key in url:
                 return payload
         return None
+
+    def post_json(self, url: str, body: dict, retries: int = 3):
+        self.calls += 1
+        params = body.get("params") or []
+        return self.data.get(f"rpc:{body.get('method')}:{params[0] if params else ''}")
 
 
 # ---------------------------------------------------------------- GeckoTerminal
@@ -201,6 +235,40 @@ def ds_search(http: Http, q: str) -> list[dict]:
     from urllib.parse import quote
     js = http.get_json(f"{DS}/latest/dex/search?q={quote(q)}")
     return (js or {}).get("pairs") or []
+
+
+# ---------------------------------------------------------------- Solana RPC (free, public)
+def launch_activity(http: Http, rpc_url: str, mint: str, max_pages: int = 2) -> dict | None:
+    """Who traded in the coin's first moments, from the public Solana RPC (the same on-chain data that
+    Trojan/Aliens/GMGN show as bundles and snipers). Signatures come newest-first, so for a young coin the
+    last one is the creation transaction. Returns None if the coin has more history than we page through."""
+    sigs, before = [], None
+    for _ in range(max_pages):
+        opts = {"limit": 1000}
+        if before:
+            opts["before"] = before
+        js = http.post_json(rpc_url, {"jsonrpc": "2.0", "id": 1, "method": "getSignaturesForAddress",
+                                      "params": [mint, opts]})
+        page = (js or {}).get("result")
+        if not page:
+            break
+        sigs += page
+        if len(page) < 1000:
+            break
+        before = page[-1]["signature"]
+    else:
+        return None  # older than we can see cheaply
+    ok = [s for s in sigs if not s.get("err")]
+    if not ok:
+        return None
+    create = ok[-1]
+    slot0, t0 = create.get("slot"), create.get("blockTime")
+    rest = ok[:-1]
+    return {
+        "launch_block_buys": sum(1 for s in rest if s.get("slot") == slot0),
+        "first_5s_buys": sum(1 for s in rest if t0 and s.get("blockTime") and s["blockTime"] - t0 <= 5),
+        "total_txs": len(ok),
+    }
 
 
 # ---------------------------------------------------------------- RugCheck

@@ -195,6 +195,21 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
             report["rejects"][m["symbol"]] = sfail[:3]
             near(m, 2, "safety: " + "; ".join(sfail[:2]))
             continue
+        ch = cfg.get("chain_checks", {})
+        if ch.get("enabled"):
+            act = src.launch_activity(http, os.environ.get("SOLANA_RPC_URL") or ch["rpc_url"], m["mint"],
+                                      ch.get("max_pages", 2))
+            if act:
+                m["launch_block_buys"], m["first_5s_buys"] = act["launch_block_buys"], act["first_5s_buys"]
+                why = None
+                if act["launch_block_buys"] > ch.get("max_launch_block_buys", 99):
+                    why = f"bundled launch: {act['launch_block_buys']} buys in the same block as creation"
+                elif act["first_5s_buys"] > ch.get("max_first_5s_buys", 99):
+                    why = f"sniped: {act['first_5s_buys']} buys in the first 5 seconds"
+                if why:
+                    report["rejects"][m["symbol"]] = [why]
+                    near(m, 2, why)
+                    continue
         report["safety_pass"] += 1
         sc, parts = score(m, s, cfg)
         if sc < cfg["scoring"]["min_alert_score"]:

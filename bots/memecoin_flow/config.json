@@ -92,5 +92,13 @@
     "max_creator_launches": 3,
     "max_dev_buy_pct": 10,
     "_note": "PumpPortal's free websocket (wss://pumpportal.fun/api/data, no key): every pump.fun launch and graduation in real time. Launches go straight onto the watchlist. Blocks serial launchers (creator launched more than 3 coins while the bot was watching), devs who bought more than 10% of supply at launch, and copycats of a name the stream saw earlier."
+  },
+  "chain_checks": {
+    "enabled": true,
+    "rpc_url": "https://api.mainnet-beta.solana.com",
+    "max_pages": 3,
+    "max_launch_block_buys": 2,
+    "max_first_5s_buys": 30,
+    "_note": "Free bundle/sniper check from the public Solana RPC (the same on-chain data Trojan, Aliens and GMGN show). Blocks more than 2 buys in the creation block (bundled launch) or more than 30 buys in the first 5 seconds (sniper swarm). Calibrated Dec 8, 2026: alerted coins ASML, Keyhole and TINYMAS had 3, 4 and 9 creation-block buys and 18-39 buys in their first 5 seconds. Set a SOLANA_RPC_URL secret to use a faster RPC such as a free Helius key."
   }
 }
