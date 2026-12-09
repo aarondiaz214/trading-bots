@@ -291,6 +291,9 @@ def thesis(m: dict, s: dict, cfg: dict) -> dict:
         risks.append(f"{m['boosts']} paid DexScreener boosts active: promotion, not proof.")
     for w in s["warn"][:4]:
         risks.append(f"RugCheck warning: {w}.")
+    if m.get("dev_buy_pct") is not None:
+        why.append(f"Live feed: dev bought {m['dev_buy_pct']:.1f}% of supply at launch; this creator has launched "
+                   f"{m.get('creator_launches', 1)} coin(s) since the bot started watching.")
     if s["creator_pct"] == 0:
         risks.append("Creator wallet holds 0%: the dev already sold (or never bought).")
     if s["flagged_insiders"]:

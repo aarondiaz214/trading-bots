@@ -85,5 +85,12 @@
     "check_dexscreener": true,
     "own_alerts_hours": 24,
     "_note": "Blocks a coin when an older, different token already uses its ticker or name (DexScreener search), when we already alerted a same-name coin in the last 24 h, or when RugCheck flags 'Copycat token'. About 36% of pump.fun coins reuse an earlier coin's exact name and ticker."
+  },
+  "live_feed": {
+    "enabled": true,
+    "keep_hours": 6,
+    "max_creator_launches": 3,
+    "max_dev_buy_pct": 10,
+    "_note": "PumpPortal's free websocket (wss://pumpportal.fun/api/data, no key): every pump.fun launch and graduation in real time. Launches go straight onto the watchlist. Blocks serial launchers (creator launched more than 3 coins while the bot was watching), devs who bought more than 10% of supply at launch, and copycats of a name the stream saw earlier."
   }
 }

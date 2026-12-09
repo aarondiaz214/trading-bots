@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from memecoin_flow import scanner, sources
+from memecoin_flow import scanner, sources, stream
 from memecoin_flow.alerts import Telegram, make_chart
 from memecoin_flow.analysis import market_metrics
 
@@ -150,6 +150,37 @@ class FlowScannerTest(unittest.TestCase):
         self.assertIn("already alerted", scanner.copycat_reason(self.http, m, self.cfg, names, NOW))
         rep = rug_obj("GOOD", "clean"); rep["risks"].append({"name": "Copycat token", "level": "warn"})
         self.assertIn("RugCheck: Copycat token", safety_gate(parse_rugcheck(rep), self.cfg["safety_gates"]))
+
+    def _feed_with(self, *msgs):
+        feed = stream.LaunchFeed()
+        for i, (mint, creator, name, sym, initial) in enumerate(msgs):
+            feed.handle({"txType": "create", "mint": mint, "traderPublicKey": creator, "name": name, "symbol": sym,
+                         "initialBuy": initial, "solAmount": 1.0, "marketCapSol": 30}, now=NOW - 600 + i)
+        return feed
+
+    def test_live_feed_blocks_serial_launcher_and_big_dev_buy(self):
+        good, cl = addr("MINTGOOD"), addr("MINTCLUSTER")
+        feed = self._feed_with(*[(addr(f"OLD{i}"), "devA", f"x{i}", f"X{i}", 1e7) for i in range(4)],
+                               (good, "devA", "Good Coin", "GOOD", 1e7),          # 5th coin from devA
+                               (cl, "devB", "Cluster Coin", "CLUSTER", 2.5e8))    # dev took 25%
+        with mock.patch.object(stream, "FEED", feed):
+            rep = scanner.run(self.cfg, self.http, Telegram(token="", chat_id=""), dry=True, now=NOW)
+        self.assertEqual(rep["alerts"], [])
+        self.assertIn("serial launcher", rep["rejects"]["GOOD"][0])
+        self.assertIn("dev bought 25.0% of supply", rep["rejects"]["CLUSTER"][0])
+        self.assertIn(addr("OLD0"), scanner.WATCH)                           # live launches join the watchlist
+
+    def test_live_feed_copycat_and_clean_pass(self):
+        good = addr("MINTGOOD")
+        feed = self._feed_with((addr("FIRSTGOOD"), "devZ", "good", "GOOD", 1e7), (good, "devA", "Good Coin", "GOOD", 2e7))
+        with mock.patch.object(stream, "FEED", feed):
+            rep = scanner.run(self.cfg, self.http, Telegram(token="", chat_id=""), dry=True, now=NOW)
+        self.assertIn("launched earlier with the same name (live feed)", rep["rejects"]["GOOD"][0])
+        feed2 = self._feed_with((good, "devA", "Good Coin", "GOOD", 2e7))
+        with mock.patch.object(stream, "FEED", feed2):
+            rep2 = scanner.run(self.cfg, self.http, Telegram(token="", chat_id=""), dry=True, now=NOW)
+        self.assertEqual([a["symbol"] for a in rep2["alerts"]], ["GOOD"])     # 2% dev buy, 1 launch: passes
+        self.assertTrue(rep2["live_feed"]["launches"] == 1)
 
     def test_pool_vault_is_not_counted_as_a_whale(self):
         from memecoin_flow.analysis import parse_rugcheck

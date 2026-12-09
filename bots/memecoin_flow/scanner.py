@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 from . import sources as src
+from . import stream
 from .alerts import Telegram, build_message, build_status, make_chart
 from .analysis import (money, norm_name, buyers_gate, market_gate, market_metrics, parse_rugcheck, safety_gate, score, thesis,
                        tier)
@@ -51,6 +52,9 @@ def discover(http: src.Http, cfg: dict, now: float | None = None) -> tuple[dict[
     for rec in src.gt_new_pools(http, d.get("geckoterminal_new_pool_pages", 0), d.get("new_pool_dexes", [])):
         gt_info.setdefault(rec["mint"], rec)
         WATCH.setdefault(rec["mint"], now)
+    if stream.FEED is not None:
+        for mint, t in stream.FEED.recent_mints(d.get("watch_minutes", 0) * 60, now).items():
+            WATCH.setdefault(mint, t)
     keep = d.get("watch_minutes", 0) * 60
     for mint in [m for m, t in WATCH.items() if now - t > keep]:
         del WATCH[mint]
@@ -72,6 +76,11 @@ def copycat_reason(http: src.Http, m: dict, cfg: dict, names: dict, now: float) 
         prev = names.get(k)
         if prev and prev["mint"] != m["mint"] and now - prev["t"] < window:
             return f"copycat: ${prev['symbol']} already alerted (different coin)"
+    if stream.FEED is not None:
+        first = stream.FEED.first_with_name(m["mint"], m["name"], m["symbol"])
+        mine = stream.FEED.info(m["mint"])
+        if first and (mine is None or first["t"] < mine["t"]):
+            return f"copycat: ${first['symbol']} launched earlier with the same name (live feed)"
     if cc.get("check_dexscreener"):
         born = now - m["age_h"] * 3600
         for q in dict.fromkeys([m["symbol"], m["name"]]):
@@ -161,6 +170,20 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
             report["rejects"][m["symbol"]] = bfail
             near(m, 1, bfail[0])
             continue
+        lf = cfg.get("live_feed", {})
+        fi = stream.FEED.info(m["mint"]) if stream.FEED is not None else None
+        if fi:
+            m["creator_launches"], m["dev_buy_pct"] = fi["creator_launches"], fi["dev_buy_pct"]
+            why = None
+            if fi["creator_launches"] > lf.get("max_creator_launches", 999):
+                why = (f"serial launcher: creator launched {fi['creator_launches']} coins in the last "
+                       f"{stream.FEED.status()['minutes'] // 60 or 1} h")
+            elif fi["dev_buy_pct"] > lf.get("max_dev_buy_pct", 100):
+                why = f"dev bought {fi['dev_buy_pct']:.1f}% of supply at launch"
+            if why:
+                report["rejects"][m["symbol"]] = [why]
+                near(m, 1, why)
+                continue
         cc = copycat_reason(http, m, cfg, names, now)
         if cc:
             report["rejects"][m["symbol"]] = [cc]
@@ -204,6 +227,7 @@ def run(cfg: dict, http: src.Http, tg: Telegram, dry: bool, now: float | None = 
 
     report["near"].sort(key=lambda x: (x["rank"], x["score"] or 0, x["vol_h1"]), reverse=True)
     report["near"] = report["near"][:5]
+    report["live_feed"] = stream.FEED.status() if stream.FEED is not None else None
     report["api_calls"] = http.calls
     report["api_errors"] = http.errors[-10:]
     if not dry:
@@ -234,6 +258,10 @@ def loop(cfg: dict, tg: Telegram, dry: bool, hours: float) -> int:
     """Scan every run.interval_minutes (2) and alert immediately; send a status message every
     run.status_every_minutes (15) on the quarter hour, coins or not. One GitHub run covers ~5.6 h,
     so late or skipped GitHub schedules no longer matter."""
+    lf = cfg.get("live_feed", {})
+    if lf.get("enabled") and stream.FEED is None:
+        stream.FEED = stream.LaunchFeed(lf.get("keep_hours", 6)).start()
+        time.sleep(5)  # let the first launches arrive
     step = cfg["run"].get("interval_minutes", 15) * 60
     status_step = cfg["run"].get("status_every_minutes", 15) * 60
     end = time.time() + hours * 3600
