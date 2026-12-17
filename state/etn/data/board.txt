@@ -1,0 +1,43 @@
+ETN BOARD  Thu Dec 17 2026 01:19 PM ET  (alert only)   DO 1 | DUNNO 0 | DON'T 19
++--------+--------+----------------------------+---------------+-------------+--------+---------+---------------------------------------------------------------------------------------------------------------------------+
+| STATUS | TICKER | STRUCTURE                  | PER CONTRACT  | MAX LOSS/CT | EDGE*  | IV/FCST | WHY                                                                                                                       |
++--------+--------+----------------------------+---------------+-------------+--------+---------+---------------------------------------------------------------------------------------------------------------------------+
+| DO     | NVDA   | LONG STRANGLE 165C/110P    | $481 debit    | $481        | +24.5% | 57/67   | all gates pass                                                                                                            |
+| DON'T  | AAPL   | SHORT IRON FLY 300/330/360 | $1,787 credit | $1,213      | +3.4%  | 27/25   | earnings before expiry (IV crush risk); edge too small after paying the spread; spreads too wide or open interest too low |
+| DON'T  | AMD    | LONG STRANGLE 610C/385P    | $2,080 debit  | $2,080      | +41.0% | 66/81   | spreads too wide or open interest too low                                                                                 |
+| DON'T  | AMZN   | LONG STRANGLE 290C/230P    | $555 debit    | $555        | +23.3% | 34/39   | spreads too wide or open interest too low                                                                                 |
+| DON'T  | AVGO   | LONG STRANGLE 445C/320P    | $1,155 debit  | $1,155      | +16.1% | 47/53   | spreads too wide or open interest too low                                                                                 |
+| DON'T  | COIN   | -                          | -             | -           | -      | 77/77   | no volatility edge once vol mean-reverts                                                                                  |
+| DON'T  | GOOGL  | LONG STRANGLE 310C/245P    | $705 debit    | $705        | +0.6%  | 35/38   | edge too small after paying the spread; spreads too wide or open interest too low                                         |
+| DON'T  | INTC   | LONG STRANGLE 73C/44P      | $278 debit    | $278        | +27.8% | 74/88   | earnings before expiry (IV crush risk); spreads too wide or open interest too low                                         |
+| DON'T  | IWM    | -                          | -             | -           | -      | 20/20   | no volatility edge once vol mean-reverts                                                                                  |
+| DON'T  | META   | -                          | -             | -           | -      | -       | no at-the-money strike                                                                                                    |
+| DON'T  | MSFT   | SHORT IRON FLY 380/440/500 | $3,580 credit | $2,420      | +1.3%  | 41/39   | earnings before expiry (IV crush risk); edge too small after paying the spread; spreads too wide or open interest too low |
+| DON'T  | MSTR   | SHORT IRON FLY 40/60/80    | $1,167 credit | $833        | +1.7%  | 99/93   | edge too small after paying the spread; spreads too wide or open interest too low                                         |
+| DON'T  | MU     | -                          | -             | -           | -      | -       | no at-the-money strike                                                                                                    |
+| DON'T  | NFLX   | SHORT IRON FLY 49/60/70    | $592 credit   | $508        | +13.6% | 49/38   | earnings before expiry (IV crush risk); spreads too wide or open interest too low                                         |
+| DON'T  | ORCL   | LONG STRANGLE 145C/96P     | $449 debit    | $449        | +6.2%  | 58/65   | edge too small after paying the spread; spreads too wide or open interest too low                                         |
+| DON'T  | PLTR   | LONG STRANGLE 225C/160P    | $592 debit    | $592        | +57.0% | 49/63   | spreads too wide or open interest too low                                                                                 |
+| DON'T  | QQQ    | LONG STRANGLE 722C/610P    | $1,078 debit  | $1,078      | +17.3% | 25/28   | spreads too wide or open interest too low                                                                                 |
+| DON'T  | SMCI   | -                          | -             | -           | -      | -       | no at-the-money strike                                                                                                    |
+| DON'T  | SPY    | LONG STRANGLE 760C/674P    | $796 debit    | $796        | +2.2%  | 17/18   | edge too small after paying the spread; spreads too wide or open interest too low                                         |
+| DON'T  | TSLA   | LONG STRANGLE 440C/315P    | $1,155 debit  | $1,155      | -3.0%  | 49/51   | earnings before expiry (IV crush risk); edge too small after paying the spread; spreads too wide or open interest too low |
++--------+--------+----------------------------+---------------+-------------+--------+---------+---------------------------------------------------------------------------------------------------------------------------+
+* edge under the conservative (mean-reverting) forecast. IV/FCST = implied vs conservative forecast vol.
+
+ETN STRATEGY RULES
++-------+-----------------------------------------------------------------------------+---------------------+
+| DO    | Buy volatility (strangle) only when options are cheap vs BOTH forecasts     | Natenberg           |
+| DO    | Sell volatility only as a defined-risk iron butterfly when options are rich | Natenberg           |
+| DO    | Price every leg under our fat-tailed forecast and trade only the gap        | QML Fourier paper   |
+| DO    | Use a limit order at the alert price or better                              | Checklist gate 6    |
+| DO    | Take profit at +50% or when IV rises to our forecast                        | Natenberg / Bittman |
+| DO    | Exit after half the time to expiry if nothing has happened                  | Bittman             |
+| DO    | Size so one loss is a small part of your account                            | Checklist gate 7    |
+| DON'T | Hold long premium through earnings (IV collapses after)                     | Natenberg           |
+| DON'T | Trade on stale or after-hours quotes                                        | ETN gate 1          |
+| DON'T | Chase a price that moved past the alert                                     | Checklist gate 6    |
+| DON'T | Add to a loser or keep selling more 'overpriced' options                    | Natenberg           |
+| DON'T | Roll losers; the first loss is the best loss                                | Potter / Bittman    |
+| DON'T | Trade when forecasts disagree (neutral + fair IV = no trade)                | Natenberg           |
++-------+-----------------------------------------------------------------------------+---------------------+
