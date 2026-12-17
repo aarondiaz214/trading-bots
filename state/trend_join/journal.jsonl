@@ -54,3 +54,6 @@
 {"ts": "2026-12-15T14:05:22-05:00", "event": "GATE_FAIL", "why": ["SPY 691.67 below its 50-day avg 747.47", "SPY below VWAP 695.61", "VIX 25.2 >= 25"], "hash": "3d960da5f240131df34f554a6c6f1d09e95f5c2940f2ff9163ea74a44bf57475"}
 {"ts": "2026-12-15T15:55:18-05:00", "event": "RECONCILE", "pnl": 0.0, "open": [], "filled": 0, "hash": "607cfa5c589cbf8bf35e371f25bc6e38f056285ffda2332c02a14e99e6b66506"}
 {"ts": "2026-12-16T16:38:46-05:00", "event": "RECONCILE", "pnl": 0.0, "open": [], "filled": 0, "hash": "515cff97f7853305f6f97c820309222a52f3fd9b3e45d0006df15d9ac0162cd1"}
+{"ts": "2026-12-16T20:55:57-05:00", "event": "NDX_DIAG", "source": "stockanalysis.com", "count": 101, "notes": ["wikipedia list: HTTPError: 404 Client Error: Not Found for url: https://en.wikipedia.org/wiki/List_of_Nasdaq-100_companies", "wikipedia: no 90-110 row ticker table"], "hash": "3d32cab5fb4d36cab07c41b0159b52d196d54dae6d71fe7ce7c0883d46ee5aa7"}
+{"ts": "2026-12-16T20:55:57-05:00", "event": "UNIVERSE", "sp500": 503, "ndx": 101, "ndx_source": "stockanalysis.com", "ndx_added": 15, "hash": "136be79f48519a8c070c9db4e6192ecef5785e5e854981edb5be76c27d43a724"}
+{"ts": "2026-12-16T20:56:15-05:00", "event": "NIGHTLY", "passed": 47, "of": 518, "hash": "44586a50f40e5f6f7e905076e4710c4072fae75edb414abcfe20b810430d1b8e"}
