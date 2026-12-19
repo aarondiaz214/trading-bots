@@ -1,16 +1,26 @@
 {
- "time": 1797703140,
- "universe": 571,
- "watchlist": 499,
- "with_pairs": 557,
- "market_pass": 2,
- "safety_pass": 0,
- "alerts": [],
+ "time": 1797703860,
+ "universe": 883,
+ "watchlist": 812,
+ "with_pairs": 872,
+ "market_pass": 1,
+ "safety_pass": 1,
+ "alerts": [
+  {
+   "symbol": "SUSPENDED ",
+   "mint": "9iZqpPTfrwNg8zcC2wRdaFZ9BRAmrKTE8Uk5hjnnpump",
+   "score": 87,
+   "tier": "Launch Scalp \u00b7 $2K-$7K, on the pump.fun curve",
+   "price": 3.332e-06,
+   "fdv": 3332.43,
+   "liq": 3261.1447
+  }
+ ],
  "rejects": {
   "catmas": [
-   "liquidity $2,198",
+   "liquidity $2,422",
    "buy/sell 0.43",
-   "dumping -90% 1h"
+   "dumping -88% 1h"
   ],
   "QY": [
    "liquidity $1,631",
@@ -18,17 +28,19 @@
    "1h txns 1"
   ],
   "CATEMAS": [
-   "1h volume $869",
-   "1h txns 26"
+   "1h volume $896",
+   "1h txns 27",
+   "sellers outnumber buyers last 5m (2 vs 1)"
   ],
   "Megabonk": [
-   "FDV $20,685 too high",
-   "sellers outnumber buyers last 5m (131 vs 101)"
+   "FDV $8,459 too high",
+   "dumping -65% 1h",
+   "sellers outnumber buyers last 5m (95 vs 68)"
   ],
   "NEEL": [
-   "liquidity $2,103",
-   "1h volume $286",
-   "1h txns 6"
+   "liquidity $2,102",
+   "1h volume $274",
+   "1h txns 5"
   ],
   "VECTORX": [
    "liquidity $1,353",
@@ -36,23 +48,24 @@
    "1h volume $0"
   ],
   "DJUNGELSKOG": [
-   "FDV $9,292 too high",
-   "dumping -40% 1h"
+   "FDV $7,094 too high",
+   "dumping -21% 1h",
+   "sellers outnumber buyers last 5m (6 vs 0)"
   ],
   "elf": [
-   "liquidity $1,531",
+   "liquidity $1,527",
    "FDV $1,931 too low",
    "1h volume $64"
   ],
   "FBI": [
-   "liquidity $1,818",
-   "1h volume $21",
-   "1h txns 8"
+   "liquidity $0",
+   "FDV $0 too low",
+   "FDV/liquidity 999.0x"
   ],
   "TAYA": [
-   "liquidity $1,755",
-   "FDV $1,651 too low",
-   "1h volume $21"
+   "liquidity $1,790",
+   "FDV $1,692 too low",
+   "1h volume $19"
   ],
   "PODE": [
    "liquidity $1,410",
@@ -70,31 +83,32 @@
    "buy/sell 0.30"
   ],
   "FIX6900": [
-   "FDV $7,073 too high",
-   "dumping -67% 1h",
-   "sellers outnumber buyers last 5m (6 vs 5)"
+   "FDV $7,097 too high",
+   "dumping -38% 1h"
   ],
   "BAWKPAD": [
-   "liquidity $2,291",
-   "1h volume $2,524",
-   "buy/sell 0.38"
+   "liquidity $2,549",
+   "1h volume $2,410",
+   "buy/sell 0.54"
   ],
   "Grinchmas": [
-   "liquidity $1,571",
-   "FDV $1,996 too low",
+   "liquidity $1,555",
+   "FDV $1,997 too low",
    "1h volume $15"
   ],
   "SOLMAS": [
-   "liquidity $2,550",
-   "1h volume $712"
+   "liquidity $2,671",
+   "1h volume $1,144",
+   "sellers outnumber buyers last 5m (11 vs 9)"
   ],
   "Shao": [
-   "liquidity $1,437",
+   "liquidity $1,434",
    "FDV $1,834 too low",
    "1h volume $0"
   ],
   "ape": [
-   "FDV $28,376 too high"
+   "FDV $30,148 too high",
+   "dumping -21% in 5m"
   ],
   "WIFSANTAHAT": [
    "liquidity $1,339",
@@ -102,19 +116,18 @@
    "1h volume $0"
   ],
   "ASTRABLOX": [
-   "1h volume $1,878",
-   "buy/sell 0.89",
-   "dumping -36% 1h"
+   "FDV $7,261 too high",
+   "1h volume $1,371"
+  ],
+  "Nova": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
   ],
   "SILAS": [
    "liquidity $1,456",
    "FDV $1,466 too low",
    "1h volume $2"
-  ],
-  "Nova": [
-   "liquidity $0",
-   "FDV $1,971 too low",
-   "FDV/liquidity 999.0x"
   ],
   "Bagwork": [
    "liquidity $1,412",
@@ -122,9 +135,9 @@
    "1h volume $2"
   ],
   "SuujiBare": [
-   "liquidity $2,127",
-   "1h volume $83",
-   "1h txns 7"
+   "liquidity $2,455",
+   "1h volume $322",
+   "1h txns 15"
   ],
   "AGNTS": [
    "liquidity $1,401",
@@ -138,28 +151,27 @@
   ],
   "LIPLIGHT": [
    "too old (32h)",
-   "liquidity $2,615",
-   "1h volume $964"
+   "liquidity $2,606",
+   "1h volume $242"
   ],
   "RATTLESVM": [
-   "FDV $7,865 too high",
-   "1h volume $1,499",
-   "buy/sell 0.77"
+   "FDV $7,746 too high",
+   "1h volume $1,610",
+   "buy/sell 0.90"
   ],
   "PQAI": [
-   "liquidity $1,858",
-   "FDV $1,989 too low",
-   "1h volume $418"
+   "liquidity $2,172",
+   "1h volume $804"
   ],
   "MARIO": [
-   "liquidity $2,227",
+   "liquidity $2,225",
    "1h volume $62",
    "1h txns 4"
   ],
   "RENTR": [
-   "1h volume $1,194",
-   "buy/sell 0.94",
-   "sellers outnumber buyers last 5m (3 vs 1)"
+   "1h volume $1,066",
+   "buy/sell 0.79",
+   "sellers outnumber buyers last 5m (5 vs 0)"
   ],
   "rawr": [
    "liquidity $1,604",
@@ -172,156 +184,208 @@
    "FDV/liquidity 999.0x"
   ],
   "BTCQ": [
-   "liquidity $1,429",
+   "liquidity $1,428",
    "FDV $1,800 too low",
-   "1h volume $34"
+   "1h volume $5"
   ],
   "Obscura": [
-   "liquidity $1,581",
+   "liquidity $1,579",
    "FDV $1,987 too low",
    "1h volume $21"
   ],
   "COMPUTE": [
-   "FDV $12,863 too high",
-   "buy/sell 0.95",
-   "sellers outnumber buyers last 5m (10 vs 7)"
+   "FDV $10,714 too high",
+   "buy/sell 0.92",
+   "dumping -45% 1h"
   ],
   "Aerial": [
-   "liquidity $2,822",
-   "1h volume $330",
-   "1h txns 24"
+   "1h volume $1,361"
   ],
-  "joy": [
-   "liquidity $0",
-   "FDV/liquidity 999.0x",
+  "TOAD": [
+   "liquidity $1,326",
+   "FDV $673 too low",
    "1h volume $30"
   ],
-  "PI12": [
-   "liquidity $157",
-   "FDV $38 too low",
-   "1h volume $275"
-  ],
-  "INUX": [
+  "Bobby": [
+   "too new (-0m)",
    "liquidity $0",
-   "FDV $1,821 too low",
+   "FDV $1,664 too low"
+  ],
+  "Bawkinux13": [
+   "liquidity $2,341",
+   "FDV $850 too low",
+   "1h volume $80"
+  ],
+  "MERS-COV": [
+   "liquidity $0",
+   "FDV $82 too low",
    "FDV/liquidity 999.0x"
   ],
-  "MAYHEM": [
-   "liquidity $0",
-   "FDV $112 too low",
-   "FDV/liquidity 999.0x"
+  "$GOAT": [
+   "liquidity $1,432",
+   "1h volume $180",
+   "1h txns 19"
   ],
-  "Olive": [
-   "liquidity $1,355",
-   "FDV $1,665 too low",
-   "1h volume $1,073"
+  "aura": [
+   "liquidity $1,008",
+   "FDV $514 too low",
+   "1h volume $118"
   ],
-  "SOLARIS": [
-   "liquidity $2,863"
-  ],
-  "fg": [
-   "liquidity $0",
-   "FDV/liquidity 999.0x",
-   "1h volume $20"
-  ],
-  "LOGITECH": [
-   "liquidity $0",
-   "FDV $43 too low",
-   "FDV/liquidity 999.0x"
-  ],
-  "UNEMPLOYE": [
-   "liquidity $989",
-   "FDV $1,243 too low",
-   "1h volume $7"
-  ],
-  "WEIRDCAT": [
-   "liquidity $1,412",
-   "FDV $1,784 too low",
-   "1h volume $52"
-  ],
-  "HRDMP": [
-   "liquidity $39",
-   "FDV $84 too low",
-   "1h volume $247"
-  ],
-  "PENGINU": [
-   "liquidity $0",
-   "FDV $1,672 too low",
-   "FDV/liquidity 999.0x"
-  ],
-  "ValsAI": [
-   "liquidity $1,376",
-   "FDV $1,666 too low",
-   "1h volume $477"
-  ],
-  "PENGUIN": [
-   "liquidity $0",
-   "FDV $8,880 too high",
-   "FDV/liquidity 999.0x"
-  ],
-  "Unicorn": [
-   "liquidity $0",
-   "FDV $1,692 too low",
-   "FDV/liquidity 999.0x"
-  ],
-  "bountybags": [
-   "liquidity $1,380",
-   "FDV $1,668 too low",
-   "1h volume $839"
-  ],
-  "$MEOW$": [
-   "liquidity $0",
-   "FDV $1,317 too low",
-   "FDV/liquidity 999.0x"
-  ],
-  "SixM": [
-   "liquidity $0",
-   "FDV $1,726 too low",
-   "FDV/liquidity 999.0x"
-  ],
-  "PANDA": [
-   "liquidity $0",
-   "FDV $523 too low",
-   "FDV/liquidity 999.0x"
-  ],
-  "QELORA": [
-   "liquidity $1,505",
-   "FDV $1,667 too low",
-   "1h volume $400"
-  ],
-  "Trip": [
-   "liquidity $2,179",
-   "1h volume $684",
-   "buy/sell 0.09"
-  ],
-  "$QKRYX": [
-   "liquidity $1,534",
-   "FDV $1,992 too low",
-   "1h volume $167"
-  ],
-  "$CATMAS": [
-   "liquidity $1,408",
-   "FDV $1,778 too low",
-   "1h volume $59"
-  ],
-  "Index": [
-   "liquidity $0",
-   "FDV $1,666 too low",
-   "FDV/liquidity 999.0x"
-  ],
-  "\ud83e\uddf2": [
+  "Fartcoin": [
    "liquidity $0",
    "FDV $1,663 too low",
    "FDV/liquidity 999.0x"
   ],
-  "YOUNGEX": [
-   "liquidity $13",
-   "FDV $3 too low",
-   "1h volume $345"
+  "dcbckt": [
+   "liquidity $1,323",
+   "FDV $309 too low",
+   "1h volume $44"
   ],
-  "qSOL": [
+  "PAIN": [
+   "liquidity $1,497",
+   "FDV $424 too low",
+   "1h volume $81"
+  ],
+  "LLAMA": [
+   "liquidity $2,999",
+   "1h volume $16",
+   "1h txns 13"
+  ],
+  "PUMP": [
    "liquidity $0",
-   "FDV $1 too low",
+   "FDV $174 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "MEOW67": [
+   "liquidity $1,410",
+   "1h volume $112",
+   "buy/sell 0.84"
+  ],
+  "Pokemoey64": [
+   "liquidity $103",
+   "FDV $844 too low",
+   "1h volume $807"
+  ],
+  "34%": [
+   "liquidity $345",
+   "FDV $196 too low",
+   "1h volume $245"
+  ],
+  "P2M": [
+   "liquidity $0",
+   "FDV $1,262 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "SHEAR": [
+   "liquidity $48",
+   "FDV $59 too low",
+   "1h volume $227"
+  ],
+  "$CAT": [
+   "liquidity $1,633",
+   "1h volume $48",
+   "1h txns 16"
+  ],
+  "Quinn": [
+   "liquidity $1,757",
+   "FDV $1,789 too low",
+   "1h volume $628"
+  ],
+  "ALXCOCK": [
+   "liquidity $1,332",
+   "FDV $1,675 too low",
+   "1h volume $711"
+  ],
+  "ELIZABETH": [
+   "1h volume $75"
+  ],
+  "CTHLDD": [
+   "liquidity $869",
+   "FDV $954 too low",
+   "1h volume $14"
+  ],
+  "YOUNG": [
+   "liquidity $255",
+   "FDV $174 too low",
+   "1h volume $424"
+  ],
+  "DICE": [
+   "liquidity $0",
+   "FDV $1,603 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "$MEOW$": [
+   "liquidity $0",
+   "FDV $1,932 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "45": [
+   "liquidity $0",
+   "FDV $1,005 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "WAT": [
+   "liquidity $548",
+   "1h volume $29"
+  ],
+  "BILLY": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $2,336"
+  ],
+  "CLAU": [
+   "liquidity $388",
+   "FDV $489 too low",
+   "1h volume $38"
+  ],
+  "2HEARTS": [
+   "liquidity $0",
+   "FDV $1,674 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "fg": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $522"
+  ],
+  "BPCATE": [
+   "liquidity $37",
+   "FDV $35 too low",
+   "1h volume $95"
+  ],
+  "Billy": [
+   "liquidity $1,626",
+   "FDV $1,697 too low",
+   "1h volume $974"
+  ],
+  "JAIL": [
+   "liquidity $1,457",
+   "FDV $1,842 too low",
+   "dumping -27% 1h"
+  ],
+  "HXNDBMNC": [
+   "liquidity $917",
+   "FDV $1,033 too low",
+   "1h volume $268"
+  ],
+  "BRAINROT": [
+   "liquidity $34",
+   "FDV $37 too low",
+   "1h volume $196"
+  ],
+  "joy": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $181"
+  ],
+  "Rotabo": [
+   "liquidity $0",
+   "FDV $11,139 too high",
+   "FDV/liquidity 999.0x"
+  ],
+  "SOLARIS": [
+   "liquidity $0",
+   "FDV $1,702 too low",
    "FDV/liquidity 999.0x"
   ],
   "UNEMPLOYED": [
@@ -330,73 +394,64 @@
    "FDV/liquidity 999.0x"
   ],
   "NR": [
-   "FDV $110,216 too high"
+   "FDV $83,238 too high"
   ],
   "VYCKA": [
-   "dumping -81% 1h",
-   "sellers outnumber buyers last 5m (52 vs 47)",
-   "dumping -41% in 5m"
+   "liquidity $2,999",
+   "dumping -73% 1h"
   ],
   "PISTON": [
-   "liquidity $1,830",
-   "sellers outnumber buyers last 5m (7 vs 0)"
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "dumping -88% 1h"
   ],
   "HUG": [
-   "FDV $30,869 too high",
-   "dumping -67% 1h",
-   "sellers outnumber buyers last 5m (49 vs 46)"
+   "FDV $31,739 too high",
+   "dumping -32% 1h",
+   "dumping -18% in 5m"
   ],
   "Oatmeow": [
-   "liquidity $1,451",
-   "FDV $1,399 too low",
-   "buy/sell 0.97"
+   "liquidity $1,390",
+   "FDV $1,384 too low",
+   "buy/sell 0.85"
   ],
   "EDGY": [
    "liquidity $0",
-   "FDV $1,701 too low",
+   "FDV $1,692 too low",
    "FDV/liquidity 999.0x"
   ],
   "ANY": [
-   "FDV $16,672 too high",
-   "dumping -57% 1h"
+   "FDV $12,679 too high",
+   "dumping -66% 1h"
   ],
   "WAVE": [
    "liquidity $1,212",
    "FDV $1,168 too low",
-   "1h volume $24"
+   "1h volume $11"
   ],
   "DPAD": [
-   "liquidity $1,387",
-   "FDV $1,399 too low",
-   "dumping -94% 1h"
+   "liquidity $1,366",
+   "FDV $1,376 too low",
+   "dumping -95% 1h"
   ],
   "PIKACHU": [
-   "FDV $86,978 too high"
+   "FDV $76,701 too high",
+   "sellers outnumber buyers last 5m (38 vs 28)"
   ],
   "HOLD": [
    "liquidity $0",
-   "FDV $1,801 too low",
+   "FDV $1,802 too low",
    "FDV/liquidity 999.0x"
-  ],
-  "mao": [
-   "liquidity $0",
-   "FDV/liquidity 999.0x",
-   "1h volume $2,098"
   ],
   "HYPERION": [
    "liquidity $0",
    "FDV/liquidity 999.0x",
-   "1h volume $1"
-  ],
-  "MERS-CoV": [
-   "FDV $16,464 too high",
-   "1h volume $1,272",
-   "sellers outnumber buyers last 5m (1 vs 0)"
+   "1h volume $3"
   ],
   "EDGE": [
-   "too old (27h)",
-   "FDV $24,068 too high",
-   "sellers outnumber buyers last 5m (3 vs 1)"
+   "liquidity $0",
+   "FDV $0 too low",
+   "FDV/liquidity 999.0x"
   ],
   "darkhorse": [
    "liquidity $0",
@@ -405,34 +460,35 @@
   ],
   "three": [
    "too old (5627h)",
-   "FDV $909,909 too high"
+   "FDV $881,864 too high"
   ],
   "Rizzmas": [
    "too old (26184h)",
-   "FDV $385,755 too high",
-   "1h volume $1,457"
+   "FDV $383,247 too high",
+   "1h volume $1,464"
   ],
   "Achi": [
-   "too old (86h)",
-   "FDV $136,344 too high"
+   "too old (87h)",
+   "FDV $146,918 too high"
   ],
   "moin": [
    "too old (1989h)",
-   "FDV $46,294 too high",
-   "1h volume $1,922"
+   "FDV $41,391 too high",
+   "1h volume $1,937"
   ],
   "KURO": [
    "liquidity $0",
-   "FDV $17,712 too high",
+   "FDV $17,677 too high",
    "FDV/liquidity 999.0x"
   ],
   "CBUCKS": [
-   "too old (1775h)",
-   "FDV $3,124,858 too high"
+   "too old (1776h)",
+   "FDV $3,291,090 too high",
+   "buy/sell 0.89"
   ],
   "SANTARALLY": [
-   "liquidity $1,296",
-   "FDV $1,253 too low",
+   "liquidity $1,290",
+   "FDV $1,248 too low",
    "1h volume $0"
   ],
   "SANTAMUS": [
@@ -441,9 +497,8 @@
    "1h volume $0"
   ],
   "Horse": [
-   "1h volume $841",
-   "buy/sell 0.55",
-   "dumping -26% 1h"
+   "1h volume $682",
+   "buy/sell 0.82"
   ],
   "SCLAUDE": [
    "liquidity $1,474",
@@ -451,17 +506,17 @@
    "1h volume $0"
   ],
   "Santa": [
-   "FDV $106,356 too high"
+   "FDV $118,621 too high"
   ],
   "ROBMAS": [
-   "too old (41h)",
-   "FDV $7,931 too high",
-   "1h volume $950"
+   "too old (42h)",
+   "FDV $7,515 too high",
+   "1h volume $821"
   ],
   "CLANKER": [
-   "liquidity $2,465",
-   "1h volume $205",
-   "1h txns 12"
+   "liquidity $2,504",
+   "1h volume $238",
+   "1h txns 16"
   ],
   "LCDTMC": [
    "liquidity $0",
@@ -470,17 +525,22 @@
   ],
   "Stick": [
    "liquidity $0",
-   "FDV $1,943 too low",
-   "FDV/liquidity 999.0x"
+   "FDV/liquidity 999.0x",
+   "buy/sell 0.79"
   ],
   "PIP": [
    "liquidity $0",
-   "FDV $1,679 too low",
+   "FDV $1,664 too low",
    "FDV/liquidity 999.0x"
   ],
   "BTC": [
    "liquidity $0",
    "FDV $193 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "INUX": [
+   "liquidity $0",
+   "FDV $634 too low",
    "FDV/liquidity 999.0x"
   ],
   "WILCLI": [
@@ -490,7 +550,7 @@
   ],
   "kittylick": [
    "liquidity $0",
-   "FDV $1,031 too low",
+   "FDV $1,966 too low",
    "FDV/liquidity 999.0x"
   ],
   "SALTY": [
@@ -500,7 +560,7 @@
   ],
   "AWOO": [
    "liquidity $0",
-   "FDV $1,675 too low",
+   "FDV $1,671 too low",
    "FDV/liquidity 999.0x"
   ],
   "BIBR": [
@@ -544,13 +604,14 @@
    "FDV/liquidity 999.0x"
   ],
   "SEAL": [
-   "liquidity $2,619",
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
    "1h txns 10"
   ],
   "Joker": [
    "liquidity $0",
    "FDV/liquidity 999.0x",
-   "1h volume $1,188"
+   "1h volume $1,198"
   ],
   "YRLNK": [
    "liquidity $0",
@@ -564,7 +625,7 @@
   ],
   "Goymen": [
    "liquidity $0",
-   "FDV $1,846 too low",
+   "FDV $1,812 too low",
    "FDV/liquidity 999.0x"
   ],
   "KEEPERA": [
@@ -589,17 +650,17 @@
   ],
   "CHAROC": [
    "liquidity $0",
-   "FDV $263 too low",
+   "FDV $15 too low",
    "FDV/liquidity 999.0x"
   ],
   "Ape": [
    "liquidity $0",
-   "FDV $1,708 too low",
+   "FDV $1,706 too low",
    "FDV/liquidity 999.0x"
   ],
   "FOMOCAT": [
    "liquidity $0",
-   "FDV $199 too low",
+   "FDV $16 too low",
    "FDV/liquidity 999.0x"
   ],
   "NEONSHAR": [
@@ -647,10 +708,15 @@
    "FDV $550 too low",
    "FDV/liquidity 999.0x"
   ],
+  "PANDA": [
+   "liquidity $0",
+   "FDV $112 too low",
+   "FDV/liquidity 999.0x"
+  ],
   "CATILITY": [
    "liquidity $0",
-   "FDV/liquidity 999.0x",
-   "1h volume $1,569"
+   "FDV $1,680 too low",
+   "FDV/liquidity 999.0x"
   ],
   "myc": [
    "liquidity $0",
@@ -667,11 +733,6 @@
    "liquidity $0",
    "FDV $1,663 too low"
   ],
-  "PUMP": [
-   "liquidity $0",
-   "FDV/liquidity 999.0x",
-   "1h volume $164"
-  ],
   "Doge AI": [
    "liquidity $0",
    "FDV $1 too low",
@@ -679,7 +740,7 @@
   ],
   "NUGGET": [
    "liquidity $0",
-   "FDV $0 too low",
+   "FDV $1,665 too low",
    "FDV/liquidity 999.0x"
   ],
   "Ponsan": [
@@ -767,9 +828,14 @@
    "FDV $1,666 too low",
    "FDV/liquidity 999.0x"
   ],
+  "qSOL": [
+   "liquidity $0",
+   "FDV $1 too low",
+   "FDV/liquidity 999.0x"
+  ],
   "if": [
    "liquidity $0",
-   "FDV $1,668 too low",
+   "FDV $1,665 too low",
    "FDV/liquidity 999.0x"
   ],
   "MIN": [
@@ -798,6 +864,8 @@
    "FDV/liquidity 999.0x"
   ],
   "OM": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
    "1h txns 21"
   ],
   "CED": [
@@ -821,6 +889,8 @@
    "1h volume $315"
   ],
   "BEAN": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
    "1h txns 24"
   ],
   "HARHER": [
@@ -996,7 +1066,7 @@
   "cap": [
    "liquidity $0",
    "FDV/liquidity 999.0x",
-   "1h volume $79"
+   "1h volume $198"
   ],
   "KESTHR": [
    "liquidity $0",
@@ -1085,8 +1155,8 @@
   ],
   "Kimchi": [
    "liquidity $0",
-   "FDV/liquidity 999.0x",
-   "1h volume $983"
+   "FDV $1,672 too low",
+   "FDV/liquidity 999.0x"
   ],
   "ZEPGRO": [
    "liquidity $0",
@@ -1135,17 +1205,12 @@
   ],
   "beer": [
    "liquidity $0",
-   "FDV $866 too low",
+   "FDV $37 too low",
    "FDV/liquidity 999.0x"
   ],
   "YARADLE": [
    "liquidity $0",
    "FDV $241 too low",
-   "FDV/liquidity 999.0x"
-  ],
-  "Fartcoin": [
-   "liquidity $0",
-   "FDV $1,663 too low",
    "FDV/liquidity 999.0x"
   ],
   "EVER": [
@@ -1157,11 +1222,6 @@
    "liquidity $0",
    "FDV/liquidity 999.0x",
    "1h volume $1,215"
-  ],
-  "P2M": [
-   "liquidity $0",
-   "FDV $1,877 too low",
-   "FDV/liquidity 999.0x"
   ],
   "Fox": [
    "liquidity $0",
@@ -1179,7 +1239,8 @@
    "FDV/liquidity 999.0x"
   ],
   "FART": [
-   "liquidity $2,716"
+   "liquidity $0",
+   "FDV/liquidity 999.0x"
   ],
   "Boot": [
    "liquidity $0",
@@ -1198,8 +1259,8 @@
   ],
   "OWL": [
    "liquidity $0",
-   "FDV/liquidity 999.0x",
-   "1h volume $16"
+   "FDV $857 too low",
+   "FDV/liquidity 999.0x"
   ],
   "MGOAT": [
    "liquidity $0",
@@ -1228,7 +1289,7 @@
   ],
   "wind": [
    "liquidity $0",
-   "FDV $1,513 too low",
+   "FDV $491 too low",
    "FDV/liquidity 999.0x"
   ],
   "att": [
@@ -1238,7 +1299,12 @@
   ],
   "BoonieGee": [
    "liquidity $0",
-   "FDV $1,719 too low",
+   "FDV $1,936 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "\ud83e\uddf2": [
+   "liquidity $0",
+   "FDV $1,664 too low",
    "FDV/liquidity 999.0x"
   ],
   "Noir": [
@@ -1253,7 +1319,7 @@
   ],
   "FLINCH": [
    "liquidity $0",
-   "FDV $1,794 too low",
+   "FDV $1,725 too low",
    "FDV/liquidity 999.0x"
   ],
   "NVIDIA": [
@@ -1268,12 +1334,12 @@
   ],
   "CC": [
    "liquidity $0",
-   "FDV $1,668 too low",
+   "FDV $1,665 too low",
    "FDV/liquidity 999.0x"
   ],
   "REC": [
    "liquidity $0",
-   "FDV $1,762 too low",
+   "FDV $1,670 too low",
    "FDV/liquidity 999.0x"
   ],
   "TBNCHM": [
@@ -1288,7 +1354,7 @@
   ],
   "SOAK": [
    "liquidity $0",
-   "FDV $1,663 too low",
+   "FDV $1,664 too low",
    "FDV/liquidity 999.0x"
   ],
   "DOG": [
@@ -1313,16 +1379,16 @@
   ],
   "degen": [
    "liquidity $0",
-   "FDV $1,669 too low",
+   "FDV $1,665 too low",
    "FDV/liquidity 999.0x"
   ],
   "USQR": [
-   "FDV $22,442,625 too high",
-   "FDV/liquidity 73.3x",
-   "1h txns 17"
+   "FDV $22,364,733 too high",
+   "FDV/liquidity 73.2x",
+   "1h txns 19"
   ],
   "tweetsense": [
-   "too old (16699h)",
+   "too old (16700h)",
    "liquidity $0",
    "FDV $1,662 too low"
   ],
@@ -1342,7 +1408,7 @@
    "1h volume $13"
   ],
   "MUSIC": [
-   "too old (17949h)",
+   "too old (17950h)",
    "liquidity $0",
    "FDV $1,660 too low"
   ],
@@ -1358,8 +1424,8 @@
   ],
   "LMAO": [
    "liquidity $0",
-   "FDV $272 too low",
-   "FDV/liquidity 999.0x"
+   "FDV/liquidity 999.0x",
+   "1h volume $88"
   ],
   "DREAM COUNTRY": [
    "liquidity $0",
@@ -1376,6 +1442,11 @@
    "FDV $1,787 too low",
    "FDV/liquidity 999.0x"
   ],
+  "SNL": [
+   "liquidity $0",
+   "FDV $10,918 too high",
+   "FDV/liquidity 999.0x"
+  ],
   "Pimumirus": [
    "liquidity $0",
    "FDV $8 too low",
@@ -1383,7 +1454,7 @@
   ],
   "Kitten": [
    "liquidity $0",
-   "FDV $1,667 too low",
+   "FDV $1,664 too low",
    "FDV/liquidity 999.0x"
   ],
   "ATLAS": [
@@ -1408,13 +1479,13 @@
   ],
   "SILVAA": [
    "liquidity $0",
-   "FDV/liquidity 999.0x",
-   "1h volume $2,103"
+   "FDV $1,666 too low",
+   "FDV/liquidity 999.0x"
   ],
   "MUSKY": [
    "liquidity $0",
    "FDV/liquidity 999.0x",
-   "1h volume $984"
+   "1h volume $1,177"
   ],
   "FART85": [
    "liquidity $0",
@@ -1473,12 +1544,22 @@
   ],
   "NiPump": [
    "liquidity $0",
-   "FDV $1,684 too low",
+   "FDV $1,669 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "MAYHEM": [
+   "liquidity $0",
+   "FDV $182 too low",
    "FDV/liquidity 999.0x"
   ],
   "ELSTOW": [
    "liquidity $0",
    "FDV $1,667 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "PENGUIN": [
+   "liquidity $0",
+   "FDV $1,665 too low",
    "FDV/liquidity 999.0x"
   ],
   "FORCE64": [
@@ -1529,7 +1610,7 @@
   "CHILL": [
    "liquidity $0",
    "FDV/liquidity 999.0x",
-   "1h volume $1,327"
+   "1h volume $1,558"
   ],
   "$THIRST": [
    "liquidity $0",
@@ -1538,7 +1619,7 @@
   ],
   "BLUNCH": [
    "liquidity $0",
-   "FDV $12,622 too high",
+   "FDV $1,008 too low",
    "FDV/liquidity 999.0x"
   ],
   "MIBK": [
@@ -1548,17 +1629,17 @@
   ],
   "TEVUKA": [
    "liquidity $0",
-   "FDV $1,719 too low",
+   "FDV $1,665 too low",
    "FDV/liquidity 999.0x"
   ],
   "BLACK": [
    "liquidity $0",
-   "FDV $421 too low",
+   "FDV $1,989 too low",
    "FDV/liquidity 999.0x"
   ],
   "CRYS35": [
    "liquidity $0",
-   "FDV $180 too low",
+   "FDV $178 too low",
    "FDV/liquidity 999.0x"
   ],
   "MMS": [
@@ -1578,7 +1659,7 @@
   ],
   "overtime": [
    "liquidity $0",
-   "FDV $1,693 too low",
+   "FDV $1,697 too low",
    "FDV/liquidity 999.0x"
   ],
   "DHS": [
@@ -1588,7 +1669,7 @@
   ],
   "Doomscroll": [
    "liquidity $0",
-   "FDV $1,889 too low",
+   "FDV $1,888 too low",
    "FDV/liquidity 999.0x"
   ],
   "SITTING": [
@@ -1603,12 +1684,12 @@
   ],
   "1PX": [
    "liquidity $0",
-   "FDV $1,670 too low",
+   "FDV $1,666 too low",
    "FDV/liquidity 999.0x"
   ],
   "SuperDirty": [
    "liquidity $0",
-   "FDV $1,669 too low",
+   "FDV $1,664 too low",
    "FDV/liquidity 999.0x"
   ],
   "Apu": [
@@ -1618,12 +1699,12 @@
   ],
   "$CCOW": [
    "liquidity $0",
-   "FDV $14 too low",
-   "FDV/liquidity 999.0x"
+   "FDV/liquidity 999.0x",
+   "1h volume $608"
   ],
   "LOSER": [
    "liquidity $0",
-   "FDV $1,758 too low",
+   "FDV $1,664 too low",
    "FDV/liquidity 999.0x"
   ],
   "REGGIE": [
@@ -1638,8 +1719,8 @@
   ],
   "Sway": [
    "liquidity $0",
-   "FDV/liquidity 999.0x",
-   "1h volume $2,019"
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
   ],
   "\ud83d\udc4d": [
    "liquidity $0",
@@ -1653,7 +1734,7 @@
   ],
   "pump": [
    "liquidity $0",
-   "FDV $11 too low",
+   "FDV $2 too low",
    "FDV/liquidity 999.0x"
   ],
   "kraagle": [
@@ -1663,7 +1744,7 @@
   ],
   "PXLRSM": [
    "liquidity $0",
-   "FDV $3 too low",
+   "FDV $1 too low",
    "FDV/liquidity 999.0x"
   ],
   "PH": [
@@ -1692,8 +1773,9 @@
    "FDV/liquidity 999.0x"
   ],
   "Bullmas": [
-   "buy/sell 0.45",
-   "sellers outnumber buyers last 5m (814 vs 366)"
+   "liquidity $0",
+   "FDV $1,831 too low",
+   "FDV/liquidity 999.0x"
   ],
   "$TH92": [
    "liquidity $0",
@@ -1722,7 +1804,7 @@
   ],
   "SSI": [
    "liquidity $0",
-   "FDV $1,992 too low",
+   "FDV $1,665 too low",
    "FDV/liquidity 999.0x"
   ],
   "GNB": [
@@ -1745,11 +1827,6 @@
    "FDV $0 too low",
    "FDV/liquidity 999.0x"
   ],
-  "45": [
-   "liquidity $0",
-   "FDV/liquidity 999.0x",
-   "1h volume $149"
-  ],
   "SMOKEY": [
    "liquidity $0",
    "FDV $299 too low",
@@ -1767,7 +1844,7 @@
   ],
   "VIBEMAS": [
    "liquidity $0",
-   "FDV $1,952 too low",
+   "FDV $1,984 too low",
    "FDV/liquidity 999.0x"
   ],
   "CATE": [
@@ -1781,11 +1858,11 @@
    "FDV/liquidity 999.0x"
   ],
   "SKYLINK": [
-   "FDV $29,481 too high"
+   "FDV $50,454 too high"
   ],
   "FHC": [
    "liquidity $0",
-   "FDV $211 too low",
+   "FDV $500 too low",
    "FDV/liquidity 999.0x"
   ],
   "$CHINACAT": [
@@ -1805,7 +1882,7 @@
   ],
   "BeggingMouse": [
    "liquidity $0",
-   "FDV $1,922 too low",
+   "FDV $1,869 too low",
    "FDV/liquidity 999.0x"
   ],
   "NODR": [
@@ -1850,7 +1927,7 @@
   ],
   "GOBLIN": [
    "liquidity $0",
-   "FDV $308 too low",
+   "FDV $1,977 too low",
    "FDV/liquidity 999.0x"
   ],
   "ENVOY": [
@@ -1888,6 +1965,11 @@
    "FDV $926 too low",
    "FDV/liquidity 999.0x"
   ],
+  "LOGITECH": [
+   "liquidity $0",
+   "FDV $884 too low",
+   "FDV/liquidity 999.0x"
+  ],
   "APPLE": [
    "liquidity $0",
    "FDV $146 too low",
@@ -1906,7 +1988,7 @@
   "$CHIMNEY": [
    "liquidity $0",
    "FDV/liquidity 999.0x",
-   "1h volume $8"
+   "1h volume $9"
   ],
   "MAO": [
    "liquidity $0",
@@ -1915,7 +1997,7 @@
   ],
   "NVDAx": [
    "too old (12856h)",
-   "FDV $141,030 too high"
+   "FDV $141,058 too high"
   ],
   "$CRA91": [
    "liquidity $0",
@@ -1924,13 +2006,28 @@
   ],
   "Lmx": [
    "liquidity $0",
-   "FDV $801 too low",
+   "FDV $1,877 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "PENGINU": [
+   "liquidity $0",
+   "FDV $1,675 too low",
    "FDV/liquidity 999.0x"
   ],
   "VIBES": [
    "liquidity $0",
    "FDV $867 too low",
    "FDV/liquidity 999.0x"
+  ],
+  "Unicorn": [
+   "liquidity $0",
+   "FDV $1,665 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Index": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $239"
   ],
   "ST79": [
    "liquidity $0",
@@ -1944,7 +2041,7 @@
   ],
   "shitcoin": [
    "liquidity $0",
-   "FDV $733 too low",
+   "FDV $135 too low",
    "FDV/liquidity 999.0x"
   ],
   "YTPPP": [
@@ -1958,31 +2055,98 @@
    "FDV/liquidity 999.0x"
   ],
   "NOVA": [
-   "liquidity $2,382"
+   "liquidity $0",
+   "FDV $1,739 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "YOUNGEX": [
+   "liquidity $0",
+   "FDV $1 too low",
+   "FDV/liquidity 999.0x"
   ],
   "crime": [
    "liquidity $0",
-   "FDV $0 too low",
+   "FDV/liquidity 999.0x",
+   "1h volume $876"
+  ],
+  "QELORA": [
+   "liquidity $0",
+   "FDV $1,667 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "$QKRYX": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $363"
+  ],
+  "PI12": [
+   "liquidity $0",
+   "FDV $2 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Olive": [
+   "liquidity $0",
+   "FDV $1,665 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "UNEMPLOYE": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $209"
+  ],
+  "WEIRDCAT": [
+   "liquidity $0",
+   "FDV $1,784 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "HRDMP": [
+   "liquidity $0",
+   "FDV $84 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "ValsAI": [
+   "liquidity $0",
+   "FDV $1,666 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "bountybags": [
+   "liquidity $0",
+   "FDV $1,668 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "SixM": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Trip": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "$CATMAS": [
+   "liquidity $0",
+   "FDV $1,665 too low",
    "FDV/liquidity 999.0x"
   ],
   "Outplay": [
    "liquidity $0",
-   "FDV/liquidity 999.0x",
-   "1h volume $2,260"
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
   ],
   "SHRFFPX": [
    "liquidity $0",
-   "FDV $338 too low",
+   "FDV $305 too low",
    "FDV/liquidity 999.0x"
   ],
   "MRTN": [
    "liquidity $0",
-   "FDV $315 too low",
+   "FDV $314 too low",
    "FDV/liquidity 999.0x"
   ],
   "$STAPLERZ": [
    "liquidity $0",
-   "FDV $390 too low",
+   "FDV $150 too low",
    "FDV/liquidity 999.0x"
   ],
   "ROFEES": [
@@ -1990,95 +2154,805 @@
    "FDV $1,666 too low",
    "FDV/liquidity 999.0x"
   ],
+  "Agents": [
+   "FDV $62,560 too high"
+  ],
   "HAMSTER": [
    "liquidity $0",
-   "FDV $1,146 too low",
-   "FDV/liquidity 999.0x"
+   "FDV/liquidity 999.0x",
+   "1h volume $202"
   ],
   "Ro88": [
    "liquidity $0",
-   "FDV $686 too low",
+   "FDV $646 too low",
    "FDV/liquidity 999.0x"
   ],
   "BLINDTIM": [
    "liquidity $0",
-   "FDV $1,460 too low",
+   "FDV $84 too low",
    "FDV/liquidity 999.0x"
   ],
-  "Agents": [
-   "dev bought 44.1% of supply at launch"
+  "RAGEBAIT": [
+   "liquidity $0",
+   "FDV $1,665 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "YKS": [
+   "liquidity $0",
+   "FDV $413 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "ONBOARDE": [
+   "liquidity $0",
+   "FDV $166 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "krable": [
+   "liquidity $0",
+   "FDV $1,105 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "DEGENTS": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "sellers outnumber buyers last 5m (37 vs 29)"
+  ],
+  "GALACTIC": [
+   "liquidity $0",
+   "FDV $7 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "WHALE": [
+   "liquidity $0",
+   "FDV $202 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "pepe": [
+   "liquidity $0",
+   "FDV $1,667 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "GREEN": [
+   "liquidity $0",
+   "FDV $18 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "ZENKAI": [
+   "liquidity $0",
+   "FDV $1,724 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Tony": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "sellers outnumber buyers last 5m (80 vs 69)"
+  ],
+  "TGB": [
+   "liquidity $0",
+   "FDV $317 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Yoyoita": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $56"
+  ],
+  "LANI": [
+   "liquidity $0",
+   "FDV $248 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Butthole": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $339"
+  ],
+  "Zimobaus": [
+   "liquidity $0",
+   "FDV $127 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "FASTERMP": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Titcoin": [
+   "liquidity $0",
+   "FDV $1,753 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "NUTSV": [
+   "liquidity $0",
+   "FDV $104 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "$SH40": [
+   "liquidity $0",
+   "FDV $1,338 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "DRAGON": [
+   "liquidity $0",
+   "FDV $346 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Scammer": [
+   "liquidity $0",
+   "FDV $1,665 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "APDNKY": [
+   "liquidity $0",
+   "FDV $7,467 too high",
+   "FDV/liquidity 999.0x"
+  ],
+  "QB": [
+   "liquidity $0",
+   "FDV $1,666 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "ASMONGOLD": [
+   "liquidity $0",
+   "FDV $1,665 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Binance": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "penguino": [
+   "liquidity $0",
+   "FDV $1,663 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "MOONSAHU": [
+   "liquidity $0",
+   "FDV $0 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "SQUEEZE": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $565"
+  ],
+  "$Zorekin": [
+   "liquidity $0",
+   "FDV $8 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Muffinland": [
+   "liquidity $0",
+   "FDV $154 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "628": [
+   "liquidity $0",
+   "FDV $3 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "$SLJK": [
+   "liquidity $0",
+   "FDV $45 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Christmassy": [
+   "liquidity $0",
+   "FDV $1,698 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "SHVL": [
+   "liquidity $0",
+   "FDV $14 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "SPACEMEN": [
+   "liquidity $0",
+   "FDV $1,716 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "GEC": [
+   "liquidity $0",
+   "FDV $30 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "DOOYET": [
+   "liquidity $0",
+   "FDV $1,716 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "NGP": [
+   "liquidity $0",
+   "FDV $1,675 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Genius": [
+   "liquidity $0",
+   "FDV $10 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "STENKS": [
+   "liquidity $0",
+   "FDV $105 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Dog Think": [
+   "liquidity $0",
+   "FDV $1,319 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "big les": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $24"
+  ],
+  "BS": [
+   "liquidity $0",
+   "FDV $1,665 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Harambot": [
+   "liquidity $0",
+   "FDV $1,665 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "frog": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $1"
+  ],
+  "FRFRHM": [
+   "liquidity $0",
+   "FDV $428 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "CR992": [
+   "liquidity $0",
+   "FDV $279 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "$NEU": [
+   "liquidity $0",
+   "FDV $203 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "TOFUVILLE": [
+   "liquidity $0",
+   "FDV $1,141 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "jrbl": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $41"
+  ],
+  "DominiPay": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $297"
+  ],
+  "CRIMEGAN": [
+   "liquidity $0",
+   "FDV $1,834 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "TON": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "ViceM": [
+   "liquidity $0",
+   "FDV $1,706 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "NIGGY": [
+   "liquidity $0",
+   "FDV $1,739 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "blindoo": [
+   "liquidity $0",
+   "FDV $1,514 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  " PIP": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "RNDPVTN": [
+   "liquidity $0",
+   "FDV $500 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "$pedoge": [
+   "liquidity $0",
+   "FDV $2 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "LKSMXS": [
+   "liquidity $0",
+   "FDV $1 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "FATMAS": [
+   "liquidity $0",
+   "FDV $1,751 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "do": [
+   "liquidity $0",
+   "FDV $328 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Lumi": [
+   "liquidity $0",
+   "FDV $1,665 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "POURNEAT": [
+   "liquidity $0",
+   "FDV $1,665 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "DOOB": [
+   "liquidity $0",
+   "FDV $27,958 too high",
+   "FDV/liquidity 999.0x"
+  ],
+  "COSMICFR": [
+   "liquidity $0",
+   "FDV $1,146 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Sudoku": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "PNLROLL": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $760"
+  ],
+  "mayhem": [
+   "liquidity $0",
+   "FDV $8,762 too high",
+   "FDV/liquidity 999.0x"
+  ],
+  "RULECHAD": [
+   "liquidity $0",
+   "FDV $1,666 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "DOVBLE": [
+   "liquidity $0",
+   "FDV $356 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "yikes": [
+   "liquidity $0",
+   "FDV $181 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "fo": [
+   "liquidity $0",
+   "FDV $8 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Atommo47": [
+   "liquidity $0",
+   "FDV $187 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "bli": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $30"
+  ],
+  "PAXURAEL": [
+   "liquidity $0",
+   "FDV $29 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "trffl": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $175"
+  ],
+  "EVOLVE": [
+   "liquidity $0",
+   "FDV $1,690 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Elymas": [
+   "liquidity $0",
+   "FDV $1,861 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "$ONEIX": [
+   "liquidity $0",
+   "FDV $94 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Memes": [
+   "liquidity $0",
+   "FDV $1,955 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "DINO": [
+   "liquidity $0",
+   "FDV $1 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "RADISH": [
+   "liquidity $0",
+   "FDV $49 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "MONY": [
+   "liquidity $0",
+   "FDV $5 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "TONY": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "BLESSED": [
+   "liquidity $0",
+   "FDV $1,666 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "opium": [
+   "liquidity $0",
+   "FDV $1,691 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "TrumpSant": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "KAZANOWSKI": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $1,381"
+  ],
+  "GOLDNUT": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $110"
+  ],
+  "Jeff": [
+   "liquidity $0",
+   "FDV $1,767 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "CHICAGO": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "ALEXANDER": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "undo pad": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "CEOS": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "TRMP": [
+   "liquidity $0",
+   "FDV $1,751 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "YEP": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $54"
+  ],
+  "MOCHI": [
+   "liquidity $0",
+   "FDV $1,551 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "QNLSCT": [
+   "liquidity $0",
+   "FDV $14 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "FACTORY": [
+   "liquidity $0",
+   "FDV $395 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "BCK": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $51"
+  ],
+  "SleeMemes": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "COSMICOV": [
+   "liquidity $0",
+   "FDV $229 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "DWNTWN": [
+   "liquidity $0",
+   "FDV $2 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "SOLmas": [
+   "liquidity $0",
+   "FDV $1,716 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "falling": [
+   "liquidity $0",
+   "FDV $118 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "Pokemoey63": [
+   "liquidity $0",
+   "FDV $1,440 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "PHWPLL": [
+   "liquidity $0",
+   "FDV $8,674 too high",
+   "FDV/liquidity 999.0x"
+  ],
+  "TBMS": [
+   "liquidity $0",
+   "FDV $73 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "ONBRDR": [
+   "liquidity $0",
+   "FDV $100 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "MINERCAT": [
+   "FDV $62,907 too high"
+  ],
+  "FROGUL": [
+   "liquidity $0",
+   "FDV $132 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "HANS": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $14"
+  ],
+  "HRBR": [
+   "liquidity $0",
+   "FDV $288 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "PLATY": [
+   "liquidity $0",
+   "FDV $1,380 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "MEME": [
+   "liquidity $0",
+   "FDV $1,664 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "GrenCAT": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $140"
+  ],
+  "SLEEPYSN": [
+   "liquidity $0",
+   "FDV $311 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "mau": [
+   "liquidity $0",
+   "FDV $55 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "coin": [
+   "liquidity $0",
+   "FDV $119 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "whitebull": [
+   "liquidity $0",
+   "FDV $1,721 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "pika": [
+   "liquidity $0",
+   "FDV $1,714 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "LANTERN": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x"
+  ],
+  "AURA": [
+   "liquidity $0",
+   "FDV $1,697 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "GojoMoG": [
+   "liquidity $0",
+   "FDV $1,832 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "MELUNIA": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "buy/sell 0.84"
+  ],
+  "CRUMBFOX": [
+   "liquidity $0",
+   "FDV $1,665 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "PEPPER": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $34"
+  ],
+  "OWLI85": [
+   "liquidity $0",
+   "FDV $5 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "blue": [
+   "FDV $47,676 too high"
+  ],
+  "$Itsgvn": [
+   "liquidity $0",
+   "FDV $1,402 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "OTTER": [
+   "liquidity $0",
+   "FDV $566 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "NEONBURG": [
+   "liquidity $0",
+   "FDV $57 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "ADMRLB": [
+   "liquidity $0",
+   "FDV $320 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "ROCKETAV": [
+   "liquidity $0",
+   "FDV/liquidity 999.0x",
+   "1h volume $137"
+  ],
+  "WEWO": [
+   "liquidity $0",
+   "FDV $10,435 too high",
+   "FDV/liquidity 999.0x"
+  ],
+  "$MO80": [
+   "liquidity $0",
+   "FDV $5 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "DONUT": [
+   "liquidity $0",
+   "FDV $98 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "THALTH": [
+   "liquidity $0",
+   "FDV $305 too low",
+   "FDV/liquidity 999.0x"
+  ],
+  "JAG": [
+   "too new (-0m)",
+   "liquidity $0",
+   "FDV $912 too low"
+  ],
+  "SLOTH": [
+   "too new (-0m)",
+   "liquidity $0",
+   "FDV $827 too low"
+  ],
+  "BMF": [
+   "too new (-0m)",
+   "liquidity $0",
+   "FDV/liquidity 999.0x"
   ]
  },
  "near": [
   {
-   "symbol": "Agents",
-   "pair": "2Q6x4EGxram16pXfQU4WeBsWQAqZY1BZJoinpoJQ741Y",
-   "rank": 1,
-   "why": "dev bought 44.1% of supply at launch",
-   "score": null,
-   "fdv": 5876.66,
-   "liq": 4617.4322,
-   "vol_h1": 5103.91,
-   "pc_h1": 22.32
-  },
-  {
    "symbol": "NR",
    "pair": "8X66ij6x4s67JcuCEUyAFEokrsWy4aQSvuj9dmfkXmUG",
    "rank": 0,
-   "why": "missed 1 market rule: FDV $110,216 too high",
+   "why": "missed 1 market rule: FDV $83,238 too high",
    "score": null,
-   "fdv": 110216.0,
-   "liq": 22270.29,
-   "vol_h1": 253903.8,
-   "pc_h1": 341.0
+   "fdv": 83238.0,
+   "liq": 18656.21,
+   "vol_h1": 323236.3,
+   "pc_h1": 233.0
   },
   {
-   "symbol": "PIKACHU",
-   "pair": "ADscF431XfpEWGYcyaT6hrrSGUjYA8WhDZHbBb1vjTRt",
+   "symbol": "Tony",
+   "pair": "CeTmX3UXEpyFwHZEUbHYLqLrdyuYmWTZrzSL1WPieXAG",
    "rank": 0,
-   "why": "missed 1 market rule: FDV $86,978 too high",
+   "why": "missed 1 market rule: FDV $42,921 too high",
    "score": null,
-   "fdv": 86978.0,
-   "liq": 18788.24,
-   "vol_h1": 71991.52,
-   "pc_h1": 164.0
+   "fdv": 42921.0,
+   "liq": 12561.57,
+   "vol_h1": 64310.16,
+   "pc_h1": 71.47
   },
   {
-   "symbol": "ape",
-   "pair": "ELktKACL7tgApJU1dAb4GHEFTSQezNQhKeYWH4hafVWb",
+   "symbol": "Agents",
+   "pair": "FkGAo4mfaj7UBfpHhxPZ8g5Ej1LBgfH4BXmLhfhr4LAy",
    "rank": 0,
-   "why": "missed 1 market rule: FDV $28,376 too high",
+   "why": "missed 1 market rule: FDV $62,560 too high",
    "score": null,
-   "fdv": 28376.0,
-   "liq": 10055.86,
-   "vol_h1": 22980.6,
-   "pc_h1": 17.14
+   "fdv": 62560.0,
+   "liq": 15353.53,
+   "vol_h1": 50496.33,
+   "pc_h1": 145.0
   },
   {
    "symbol": "Santa",
    "pair": "AZQvhqNywuGhxTsgbueptztncTQ3Q8FTWnMffwrCu6od",
    "rank": 0,
-   "why": "missed 1 market rule: FDV $106,356 too high",
+   "why": "missed 1 market rule: FDV $118,621 too high",
    "score": null,
-   "fdv": 106356.0,
-   "liq": 23069.09,
-   "vol_h1": 22324.79,
-   "pc_h1": 11.3
+   "fdv": 118621.0,
+   "liq": 24438.6,
+   "vol_h1": 27764.23,
+   "pc_h1": 40.26
+  },
+  {
+   "symbol": "SKYLINK",
+   "pair": "vBb3iGbtpxQS8Mr8DVUVpFAqPTP3EPyghjKHwaFcNRv",
+   "rank": 0,
+   "why": "missed 1 market rule: FDV $50,454 too high",
+   "score": null,
+   "fdv": 50454.0,
+   "liq": 13633.37,
+   "vol_h1": 20496.93,
+   "pc_h1": 103.0
   }
  ],
  "lanes": {
-  "Just Migrated": 42,
-  "Launch": 515
+  "Just Migrated": 49,
+  "Launch": 823
  },
- "curve_checked": 13,
+ "curve_checked": 0,
  "live_feed": {
   "connected": true,
-  "launches": 285,
-  "messages": 302,
+  "launches": 449,
+  "messages": 483,
   "connects": 1,
-  "minutes": 14,
+  "minutes": 26,
   "last_error": ""
  },
- "api_calls": 39,
+ "api_calls": 53,
  "api_errors": []
 }
