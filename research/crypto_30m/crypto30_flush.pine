@@ -1,0 +1,86 @@
+//@version=6
+// Crypto 30m: Market-Flush BUY (B1) and Laggard SELL (S1). Frozen rules v1, 24 Dec 2026.
+// BUY: this coin's 30m return is 4+ standard deviations down AND the market explains at least half of it. Exit after 24 hours.
+// SELL failed its test and is OFF by default. It is here only so its results can be inspected.
+// Signals use completed candles only, so they do not repaint. Research tool, not financial advice.
+strategy("Crypto 30m Market Flush v1", "Flush30", overlay = true, initial_capital = 10000, default_qty_type = strategy.cash, default_qty_value = 1000, commission_type = strategy.commission.percent, commission_value = 0.15, pyramiding = 0, process_orders_on_close = false, calc_on_every_tick = false)
+
+string side = input.string("BUY only", "Signals to trade", options = ["BUY only", "SELL only (failed test)", "Both"])
+int HOLD = 48   // 24 hours. Frozen.
+int N = 1440    // 30 days. Frozen.
+
+if timeframe.period != "30"
+    runtime.error("Use the 30-minute chart.")
+
+string base = str.replace(syminfo.basecurrency, "1000", "")
+var array<string> coins = array.from("BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "LTC", "DOT", "TRX", "ATOM", "UNI", "BCH", "ETC", "FIL", "NEAR", "XLM", "AAVE", "APT", "ARB", "OP", "SUI", "SHIB", "PEPE", "ALGO", "VET", "SAND", "XTZ", "ICP", "INJ", "RUNE")
+
+// Median move of the other coins. EOS and TON are left out: their history has ended.
+array<float> r1 = array.new<float>()
+array<float> r48 = array.new<float>()
+for c in coins
+    [a, b] = request.security("BINANCE:" + c + "USDT", "30", [math.log(close / close[1]), math.log(close / close[48])], ignore_invalid_symbol = true)
+    if c != base
+        if not na(a)
+            r1.push(a)
+        if not na(b)
+            r48.push(b)
+float m = r1.size() >= 8 ? r1.median() : na
+float o48 = r48.size() >= 8 ? r48.median() : na
+
+float r = math.log(close / close[1])
+float mm = nz(m)
+float rr = nz(r)
+float sig = ta.stdev(rr, N, false)[1]
+float cv = ta.sma(rr * mm, N) - ta.sma(rr, N) * ta.sma(mm, N)
+float vr = ta.sma(mm * mm, N) - math.pow(ta.sma(mm, N), 2)
+float beta = (cv / vr)[1]
+float z = r / sig
+float share = beta * m / r
+
+float m8 = math.sum(mm, 8)
+float k8 = math.log(close / close[8])
+float k48 = math.log(close / close[48])
+float low8 = ta.lowest(low, 8)[1]
+bool ready = bar_index > N + 1 and not na(m) and not na(beta)
+
+bool b1raw = ready and z <= -4 and share >= 0.5
+bool s1raw = ready and m8 > 0 and k8 < 0 and k48 < 0 and k48 < o48 and close < low8
+
+var int lastB = -100000
+var int lastS = -100000
+bool buy = b1raw and bar_index - lastB >= HOLD and barstate.isconfirmed
+bool sell = s1raw and bar_index - lastS >= HOLD and barstate.isconfirmed
+if buy
+    lastB := bar_index
+if sell
+    lastS := bar_index
+
+bool useB = side != "SELL only (failed test)"
+bool useS = side != "BUY only"
+if buy and useB and strategy.position_size == 0
+    strategy.entry("BUY", strategy.long)
+if sell and useS and strategy.position_size == 0
+    strategy.entry("SELL", strategy.short)
+if strategy.position_size != 0 and bar_index - strategy.opentrades.entry_bar_index(strategy.opentrades - 1) >= HOLD - 1
+    strategy.close_all("24h exit")
+
+plotshape(buy and useB, "BUY", shape.labelup, location.belowbar, color.new(color.teal, 0), text = "BUY", textcolor = color.white, size = size.small)
+plotshape(sell and useS, "SELL", shape.labeldown, location.abovebar, color.new(color.maroon, 0), text = "SELL", textcolor = color.white, size = size.small)
+bgcolor(strategy.position_size > 0 ? color.new(color.teal, 90) : strategy.position_size < 0 ? color.new(color.maroon, 90) : na)
+if buy and useB
+    alert("BUY flush " + syminfo.ticker + " z " + str.tostring(z, "#.0"), alert.freq_once_per_bar_close)
+
+var table t = table.new(position.top_right, 2, 5, bgcolor = color.new(color.black, 20), border_width = 1)
+if barstate.islastconfirmedhistory or barstate.islast
+    string now = strategy.position_size > 0 ? "BUY (in trade)" : strategy.position_size < 0 ? "SELL (in trade)" : "NO TRADE"
+    t.cell(0, 0, "Now", text_color = color.white)
+    t.cell(1, 0, now, text_color = color.white)
+    t.cell(0, 1, "Shock size (needs -4)", text_color = color.white)
+    t.cell(1, 1, str.tostring(z, "#.0"), text_color = color.white)
+    t.cell(0, 2, "Market share (needs 0.5)", text_color = color.white)
+    t.cell(1, 2, str.tostring(share, "#.00"), text_color = color.white)
+    t.cell(0, 3, "Closed trades here", text_color = color.white)
+    t.cell(1, 3, str.tostring(strategy.closedtrades), text_color = color.white)
+    t.cell(0, 4, "Net profit here", text_color = color.white)
+    t.cell(1, 4, str.tostring(strategy.netprofit, "#.00") + " " + syminfo.currency, text_color = color.white)
