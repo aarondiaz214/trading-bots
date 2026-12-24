@@ -12,6 +12,7 @@ int HOLD = 48   // 24 hours
 float STOP = 0.10
 
 int DAY = 86400000
+int BARS = timeframe.in_seconds() > 1800 ? 3000 : 20000  // less history on big timeframes, so TradingView never runs out of memory
 
 read() =>
     float r = math.log(close / close[1])
@@ -21,7 +22,7 @@ read() =>
 
 engine() =>
     [x, y] = read()
-    float bNow = request.security("BINANCE:BTCUSDT", "30", close)
+    float bNow = request.security("BINANCE:BTCUSDT", "30", close, calc_bars_count = BARS)
     float b200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on)  // yesterday's finished value, so it cannot repaint
     var int lastSell = -100000
     var int sellT = na
@@ -33,7 +34,7 @@ engine() =>
         hotT := time_close
     [sellT, hotT, x, y, bNow, b200]
 
-[sellT, hotT, rsi, fall, btcNow, btc200] = request.security(syminfo.tickerid, "30", engine())
+[sellT, hotT, rsi, fall, btcNow, btc200] = request.security(syminfo.tickerid, "30", engine(), calc_bars_count = BARS)
 bool bear = btcNow < btc200
 
 // An event counts once, only after its 30-minute candle has closed, on whatever timeframe is open
@@ -86,7 +87,7 @@ if barstate.islastconfirmedhistory or barstate.islast
 var array<string> coins = array.from("BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "LTC", "DOT", "TRX", "ATOM", "UNI", "BCH", "ETC", "FIL", "NEAR", "XLM", "AAVE", "APT", "ARB", "OP", "SUI", "SHIB", "PEPE", "ALGO", "VET", "SAND", "XTZ", "ICP", "INJ", "RUNE")
 var array<int> last = array.new<int>(coins.size(), 0)
 for [k, c] in coins
-    [x, y] = request.security("BINANCE:" + c + "USDT", "30", read(), ignore_invalid_symbol = true)
+    [x, y] = request.security("BINANCE:" + c + "USDT", "30", read(), ignore_invalid_symbol = true, calc_bars_count = BARS)
     if bear and x >= 70 and y <= -1 and time_close - last.get(k) >= DAY
         last.set(k, time_close)
 

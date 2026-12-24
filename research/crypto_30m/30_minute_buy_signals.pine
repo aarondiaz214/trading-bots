@@ -15,6 +15,7 @@ string exitMode = input.string("Hold full 24h", "How to sell", options = ["Half 
 bool showFirst = input.bool(true, "Show skipped drops")
 int HOLD = 48   // 24 hours of 30-minute candles
 int DAY = 86400000
+int BARS = timeframe.in_seconds() > 1800 ? 3000 : 20000  // less history on big timeframes, so TradingView never runs out of memory
 int N = 1440    // 30 days
 int MINN = 1368 // 95% of 30 days
 float STOP = 0.20
@@ -37,13 +38,13 @@ engine() =>
     var array<int> lastFire = array.new<int>(K, -100000)
     var int lastAny = -100000
 
-    float btcNow = request.security("BINANCE:BTCUSDT", "30", close)
+    float btcNow = request.security("BINANCE:BTCUSDT", "30", close, calc_bars_count = BARS)
     float btc200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on)  // yesterday's finished value, so it cannot repaint
     bool bull = btcNow > btc200
 
     array<float> ra = array.new<float>()
     for c in coins
-        float a = request.security("BINANCE:" + c + "USDT", "30", math.log(close / close[1]), ignore_invalid_symbol = true)
+        float a = request.security("BINANCE:" + c + "USDT", "30", math.log(close / close[1]), ignore_invalid_symbol = true, calc_bars_count = BARS)
         ra.push(a)
     array<float> so = array.new<float>()
     for v in ra
@@ -121,7 +122,7 @@ engine() =>
         hotT := time_close
     [buyT, firstT, bearT, dipT, hotT, myZ, bar_index - lastAny < HOLD, btcNow, btc200]
 
-[buyT, firstT, bearT, dipT, hotT, myZ, flushed, btcNow, btc200] = request.security(syminfo.tickerid, "30", engine())
+[buyT, firstT, bearT, dipT, hotT, myZ, flushed, btcNow, btc200] = request.security(syminfo.tickerid, "30", engine(), calc_bars_count = BARS)
 bool bull = btcNow > btc200
 
 // An event counts once, only after its 30-minute candle has closed, on whatever timeframe is open
