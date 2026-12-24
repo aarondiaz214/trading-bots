@@ -8,7 +8,7 @@
 // STOP: 20% under the entry. It is a disaster brake, not a target.
 // SELL ZONE: buying looks exhausted, one 3+ standard deviation up candle while the trade is in profit.
 // SELL 24h: time is up. There is no short selling in this script.
-strategy("Crypto 30m Second-Wave BUY v3", "Wave30 v3", overlay = true, initial_capital = 10000, default_qty_type = strategy.cash, default_qty_value = 1000, commission_type = strategy.commission.percent, commission_value = 0, pyramiding = 0, max_labels_count = 500)
+strategy("30 minute buy signals", "30m BUY", overlay = true, initial_capital = 10000, default_qty_type = strategy.cash, default_qty_value = 1000, commission_type = strategy.commission.percent, commission_value = 0, pyramiding = 0, max_labels_count = 500)
 
 string exitMode = input.string("Hold full 24h", "How to sell", options = ["Half at SELL ZONE, rest at 24h", "All at SELL ZONE", "Hold full 24h"])
 bool showFirst = input.bool(true, "Show skipped drops")

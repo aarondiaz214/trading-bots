@@ -1,4 +1,27 @@
-# Crypto 30-minute research: second-wave BUY (v3)
+# Crypto 30-minute signals
+
+Research only. No bot, no workflow, no orders. Not financial advice.
+
+| Script | Works when | Signal | Exit |
+| --- | --- | --- | --- |
+| `30_minute_buy_signals.pine` | BTC above its 200-day average | Second wave of a market-wide flush | 24 hours, 20% stop |
+| `30_minute_sell_signals.pine` | BTC below its 200-day average | RSI 70+ bounce while the coin is still 1+ standard deviations down over 3 days | 24 hours, 10% stop |
+
+Both locked rules on 44 coins never used before (`fresh_coins_result.txt`), raw chart moves:
+
+| | BUY | SELL |
+| --- | --- | --- |
+| Signals | 1,982 | 400 |
+| Average per signal | +3.07% (range 1.41 to 4.58) | +0.54% (range -0.51 to 1.61) |
+| Right | 70% | 60% |
+
+SELL is thin and not proven: its range includes zero, it was the survivor of about 47 ideas, and on sealed 2018-20 data it had only 17 market events against the 30 required.
+
+**Correction, 24 December 2026.** Event averages below are biased upward, because event size depends on later prices. Scored on the first candle of each event, the BUY sealed result is +1.43% (+1.13% after 0.30% costs), not +2.11%. It still clears all five pass marks.
+
+---
+
+# BUY version 3 details
 
 Research only. No bot, no workflow, no orders. Not financial advice.
 
@@ -21,7 +44,7 @@ Drops the rule skips, same years, average per signal: second wave under the 200-
 
 Limits: no signals at all in bear markets; BTC itself gained only 0.13% a signal; 2025 was nearly flat; 10 to 23 other coins in 2018-20 instead of about 34; delisted coins are missing.
 
-`crypto30_v3.pine` is the TradingView script.
+`30_minute_buy_signals.pine` is the TradingView script.
 
 ---
 
