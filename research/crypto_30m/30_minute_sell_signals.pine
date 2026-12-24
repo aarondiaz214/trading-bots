@@ -4,14 +4,14 @@
 //   1. BTC is below its 200-day average.
 //   2. The coin is still well down over 3 days (1 or more standard deviations).
 //   3. Buyers overdo the bounce: 30-minute RSI(14) is 70 or higher.
+// Works on any chart timeframe: the rule always reads 30-minute candles.
 // COVER after 24 hours. STOP: 10% above the entry.
 strategy("30 minute sell signals", "30m SELL", overlay = true, initial_capital = 10000, default_qty_type = strategy.cash, default_qty_value = 1000, commission_type = strategy.commission.percent, commission_value = 0, pyramiding = 0, max_labels_count = 500)
 
 int HOLD = 48   // 24 hours
 float STOP = 0.10
 
-if timeframe.period != "30"
-    runtime.error("Use the 30-minute chart.")
+int DAY = 86400000
 
 read() =>
     float r = math.log(close / close[1])
@@ -19,15 +19,32 @@ read() =>
     float hotness = 100 - 100 / (1 + ta.rma(math.max(r, 0), 14) / ta.rma(math.max(-r, 0), 14))  // RSI on percentage changes, exactly as tested
     [hotness, math.log(close / close[144]) / (sg * 12)]
 
-[rsi, fall] = read()
-float btcNow = request.security("BINANCE:BTCUSDT", "30", close)
-float btc200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on)  // yesterday's finished value, so it cannot repaint
+engine() =>
+    [x, y] = read()
+    float bNow = request.security("BINANCE:BTCUSDT", "30", close)
+    float b200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on)  // yesterday's finished value, so it cannot repaint
+    var int lastSell = -100000
+    var int sellT = na
+    var int hotT = na
+    if bNow < b200 and x >= 70 and y <= -1 and bar_index - lastSell >= HOLD
+        lastSell := bar_index
+        sellT := time_close
+    else if bNow < b200 and x >= 70
+        hotT := time_close
+    [sellT, hotT, x, y, bNow, b200]
+
+[sellT, hotT, rsi, fall, btcNow, btc200] = request.security(syminfo.tickerid, "30", engine())
 bool bear = btcNow < btc200
 
-var int lastSell = -100000
-bool sell = bear and rsi >= 70 and fall <= -1 and bar_index - lastSell >= HOLD
-if sell
-    lastSell := bar_index
+// An event counts once, only after its 30-minute candle has closed, on whatever timeframe is open
+event(int t) =>
+    var int seen = 0
+    bool hit = not na(t) and t > time and time_close >= t and t > seen
+    if hit
+        seen := t
+    hit
+bool sell = event(sellT)
+bool hotNow = event(hotT)
 
 if sell and strategy.position_size == 0
     strategy.entry("SELL", strategy.short)
@@ -36,8 +53,8 @@ bool inTrade = strategy.position_size < 0
 float stopLine = inTrade ? strategy.position_avg_price * (1 + STOP) : na
 if inTrade
     strategy.exit("STOP", "SELL", stop = stopLine, comment_loss = "STOP")
-int held = inTrade ? bar_index - strategy.opentrades.entry_bar_index(0) : 0
-bool timeUp = inTrade and held >= HOLD - 1
+int left = inTrade ? strategy.opentrades.entry_time(0) + DAY - time_close : 0
+bool timeUp = inTrade and left <= 0
 if timeUp
     strategy.close("SELL", "24h cover")
 
@@ -47,10 +64,10 @@ plot(stopLine, "Stop, 10% above entry", color.orange, 2, plot.style_linebr)
 bgcolor(inTrade ? color.new(color.red, 90) : na)
 
 // WATCH: overbought, but the coin is not down over 3 days. Tested at about zero, so it is a heads-up and never a trade.
-var int lastWatch = -100000
-bool watch = bear and rsi >= 70 and not sell and not inTrade and bar_index - lastWatch >= HOLD
+var int lastWatch = 0
+bool watch = hotNow and not sell and not inTrade and time_close - lastWatch >= DAY
 if watch
-    lastWatch := bar_index
+    lastWatch := time_close
 plotshape(watch, "WATCH", shape.labeldown, location.abovebar, color.yellow, text = "WATCH\nnot a sell", textcolor = color.black, size = size.small)
 
 // One status label that always sits beside the newest candle
@@ -59,19 +76,19 @@ if sell
     sellTime := time_close
 var label status = na
 if barstate.islastconfirmedhistory or barstate.islast
-    string why = not bear ? "BTC is above its 200-day average" : (rsi < 70 ? "RSI " + str.tostring(rsi, "0") + ", needs 70" : "RSI ok") + "\n" + (fall > -1 ? "3-day move " + str.tostring(fall, "0.0") + ", needs -1" : "3-day fall ok")
-    string head = inTrade ? "SELL IS OPEN\ncover in " + str.tostring((HOLD - held) / 2.0, "0.0") + " hours" : "NO SELL NOW\n" + why
+    string why = na(rsi) or na(fall) or na(btc200) ? "Not enough 30-minute history yet" : not bear ? "BTC is above its 200-day average" : (rsi < 70 ? "RSI " + str.tostring(rsi, "0") + ", needs 70" : "RSI ok") + "\n" + (fall > -1 ? "3-day move " + str.tostring(fall, "0.0") + ", needs -1" : "3-day fall ok")
+    string head = inTrade ? "SELL IS OPEN\ncover in " + str.tostring(left / 3600000.0, "0.0") + " hours" : "NO SELL NOW\n" + why
     string tail = "\nLast SELL here: " + (na(sellTime) ? "none loaded" : str.format_time(sellTime, "MMM d, HH:mm", "America/Chicago"))
     label.delete(status)
     status := label.new(bar_index + 4, close, head + tail, style = label.style_label_left, color = inTrade ? color.red : color.new(color.gray, 20), textcolor = color.white, size = size.normal, textalign = text.align_left)
 
 // Other coins that gave a SELL in the last 24 hours, so one chart covers the whole list
 var array<string> coins = array.from("BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "LTC", "DOT", "TRX", "ATOM", "UNI", "BCH", "ETC", "FIL", "NEAR", "XLM", "AAVE", "APT", "ARB", "OP", "SUI", "SHIB", "PEPE", "ALGO", "VET", "SAND", "XTZ", "ICP", "INJ", "RUNE")
-var array<int> last = array.new<int>(coins.size(), -100000)
+var array<int> last = array.new<int>(coins.size(), 0)
 for [k, c] in coins
     [x, y] = request.security("BINANCE:" + c + "USDT", "30", read(), ignore_invalid_symbol = true)
-    if bear and x >= 70 and y <= -1 and bar_index - last.get(k) >= HOLD
-        last.set(k, bar_index)
+    if bear and x >= 70 and y <= -1 and time_close - last.get(k) >= DAY
+        last.set(k, time_close)
 
 if sell
     alert("SELL " + syminfo.ticker + ": overbought bounce in a bear market", alert.freq_once_per_bar_close)
@@ -82,7 +99,7 @@ var table t = table.new(position.bottom_left, 2, 7, bgcolor = color.new(color.bl
 if barstate.islastconfirmedhistory or barstate.islast
     string hot = ""
     for [k, c] in coins
-        if bar_index - last.get(k) < HOLD
+        if time_close - last.get(k) < DAY
             hot += (hot == "" ? "" : ", ") + c
     t.cell(0, 0, "Now", text_color = color.white)
     t.cell(1, 0, inTrade ? "SHORT OPEN" : "NO TRADE", text_color = color.white)

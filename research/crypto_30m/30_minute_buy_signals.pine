@@ -5,6 +5,7 @@
 //   2. The whole market explains at least half of that fall.
 //   3. Another coin already had the same kind of flush in the previous 24 hours. The first coin to drop is skipped.
 //   4. BTC is above its 200-day average. In a bear market this script stays out.
+// Works on any chart timeframe: the rule always reads 30-minute candles.
 // STOP: 20% under the entry. It is a disaster brake, not a target.
 // SELL ZONE: buying looks exhausted, one 3+ standard deviation up candle while the trade is in profit.
 // SELL 24h: time is up. There is no short selling in this script.
@@ -12,102 +13,129 @@ strategy("30 minute buy signals", "30m BUY", overlay = true, initial_capital = 1
 
 string exitMode = input.string("Hold full 24h", "How to sell", options = ["Half at SELL ZONE, rest at 24h", "All at SELL ZONE", "Hold full 24h"])
 bool showFirst = input.bool(true, "Show skipped drops")
-int HOLD = 48   // 24 hours
+int HOLD = 48   // 24 hours of 30-minute candles
+int DAY = 86400000
 int N = 1440    // 30 days
 int MINN = 1368 // 95% of 30 days
 float STOP = 0.20
 
-if timeframe.period != "30"
-    runtime.error("Use the 30-minute chart.")
-string base = str.replace(syminfo.basecurrency, "1000", "")
+string base = str.replace(nz(syminfo.basecurrency, ""), "1000", "")
 var array<string> coins = array.from("BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "LTC", "DOT", "TRX", "ATOM", "UNI", "BCH", "ETC", "FIL", "NEAR", "XLM", "AAVE", "APT", "ARB", "OP", "SUI", "SHIB", "PEPE", "ALGO", "VET", "SAND", "XTZ", "ICP", "INJ", "RUNE")
 var int K = coins.size()
 var int me = coins.indexof(base)
-if me < 0
-    runtime.error("This coin is not in the tested list.")
 
-// 30-day history of every coin's return and of the market move it faced
-var array<float> RR = array.new<float>(K * N)
-var array<float> MM = array.new<float>(K * N)
-var array<int> cnt = array.new<int>(K, 0)
-var array<float> sR = array.new<float>(K, 0.0)
-var array<float> sM = array.new<float>(K, 0.0)
-var array<float> sRR = array.new<float>(K, 0.0)
-var array<float> sRM = array.new<float>(K, 0.0)
-var array<float> sMM = array.new<float>(K, 0.0)
-var array<int> lastFire = array.new<int>(K, -100000)
-var int lastAny = -100000
+engine() =>
+    // 30-day history of every coin's return and of the market move it faced
+    var array<float> RR = array.new<float>(K * N)
+    var array<float> MM = array.new<float>(K * N)
+    var array<int> cnt = array.new<int>(K, 0)
+    var array<float> sR = array.new<float>(K, 0.0)
+    var array<float> sM = array.new<float>(K, 0.0)
+    var array<float> sRR = array.new<float>(K, 0.0)
+    var array<float> sRM = array.new<float>(K, 0.0)
+    var array<float> sMM = array.new<float>(K, 0.0)
+    var array<int> lastFire = array.new<int>(K, -100000)
+    var int lastAny = -100000
 
-float btcNow = request.security("BINANCE:BTCUSDT", "30", close)
-float btc200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on)  // yesterday's finished value, so it cannot repaint
+    float btcNow = request.security("BINANCE:BTCUSDT", "30", close)
+    float btc200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on)  // yesterday's finished value, so it cannot repaint
+    bool bull = btcNow > btc200
+
+    array<float> ra = array.new<float>()
+    for c in coins
+        float a = request.security("BINANCE:" + c + "USDT", "30", math.log(close / close[1]), ignore_invalid_symbol = true)
+        ra.push(a)
+    array<float> so = array.new<float>()
+    for v in ra
+        if not na(v)
+            so.push(v)
+    so.sort()
+    int n = so.size()
+
+    int priorAny = lastAny
+    bool anyNow = false
+    float myZ = na
+    float myShare = na
+    bool myFire = false
+    int slot = bar_index % N
+    for k = 0 to K - 1
+        float r = ra.get(k)
+        if not na(r) and n >= 9
+            int pos = so.binary_search(r)
+            int lo = int((n - 2) / 2)
+            int hi = int((n - 1) / 2)
+            float m = (so.get(lo + (lo >= pos ? 1 : 0)) + so.get(hi + (hi >= pos ? 1 : 0))) / 2
+            int q = cnt.get(k)
+            if q >= MINN
+                float mr = sR.get(k) / q
+                float mm = sM.get(k) / q
+                float vr = sRR.get(k) / q - mr * mr
+                float vm = sMM.get(k) / q - mm * mm
+                float z = r / math.sqrt(vr * q / (q - 1))
+                float share = (sRM.get(k) / q - mr * mm) / vm * m / r
+                bool fire = z <= -4 and share >= 0.5 and bar_index - lastFire.get(k) >= HOLD
+                if fire
+                    lastFire.set(k, bar_index)
+                    anyNow := true
+                if k == me
+                    myZ := z
+                    myShare := share
+                    myFire := fire
+            // replace the 30-day-old value with this candle
+            int w = k * N + slot
+            float r0 = RR.get(w)
+            if not na(r0)
+                float m0 = MM.get(w)
+                cnt.set(k, cnt.get(k) - 1)
+                sR.set(k, sR.get(k) - r0)
+                sM.set(k, sM.get(k) - m0)
+                sRR.set(k, sRR.get(k) - r0 * r0)
+                sRM.set(k, sRM.get(k) - r0 * m0)
+                sMM.set(k, sMM.get(k) - m0 * m0)
+            RR.set(w, r)
+            MM.set(w, m)
+            cnt.set(k, cnt.get(k) + 1)
+            sR.set(k, sR.get(k) + r)
+            sM.set(k, sM.get(k) + m)
+            sRR.set(k, sRR.get(k) + r * r)
+            sRM.set(k, sRM.get(k) + r * m)
+            sMM.set(k, sMM.get(k) + m * m)
+    if anyNow
+        lastAny := bar_index
+
+    bool wave = bar_index - priorAny <= HOLD
+    var int buyT = na
+    var int firstT = na
+    var int bearT = na
+    var int dipT = na
+    var int hotT = na
+    if myFire and bull and wave
+        buyT := time_close
+    if myFire and bull and not wave
+        firstT := time_close
+    if myFire and not bull
+        bearT := time_close
+    if myZ <= -3 and not myFire
+        dipT := time_close
+    if myZ >= 3
+        hotT := time_close
+    [buyT, firstT, bearT, dipT, hotT, myZ, bar_index - lastAny < HOLD, btcNow, btc200]
+
+[buyT, firstT, bearT, dipT, hotT, myZ, flushed, btcNow, btc200] = request.security(syminfo.tickerid, "30", engine())
 bool bull = btcNow > btc200
 
-array<float> ra = array.new<float>()
-for c in coins
-    float a = request.security("BINANCE:" + c + "USDT", "30", math.log(close / close[1]), ignore_invalid_symbol = true)
-    ra.push(a)
-array<float> so = array.new<float>()
-for v in ra
-    if not na(v)
-        so.push(v)
-so.sort()
-int n = so.size()
-
-int priorAny = lastAny
-bool anyNow = false
-float myZ = na
-float myShare = na
-bool myFire = false
-int slot = bar_index % N
-for k = 0 to K - 1
-    float r = ra.get(k)
-    if not na(r) and n >= 9
-        int pos = so.binary_search(r)
-        int lo = int((n - 2) / 2)
-        int hi = int((n - 1) / 2)
-        float m = (so.get(lo + (lo >= pos ? 1 : 0)) + so.get(hi + (hi >= pos ? 1 : 0))) / 2
-        int q = cnt.get(k)
-        if q >= MINN
-            float mr = sR.get(k) / q
-            float mm = sM.get(k) / q
-            float vr = sRR.get(k) / q - mr * mr
-            float vm = sMM.get(k) / q - mm * mm
-            float z = r / math.sqrt(vr * q / (q - 1))
-            float share = (sRM.get(k) / q - mr * mm) / vm * m / r
-            bool fire = z <= -4 and share >= 0.5 and bar_index - lastFire.get(k) >= HOLD
-            if fire
-                lastFire.set(k, bar_index)
-                anyNow := true
-            if k == me
-                myZ := z
-                myShare := share
-                myFire := fire
-        // replace the 30-day-old value with this candle
-        int w = k * N + slot
-        float r0 = RR.get(w)
-        if not na(r0)
-            float m0 = MM.get(w)
-            cnt.set(k, cnt.get(k) - 1)
-            sR.set(k, sR.get(k) - r0)
-            sM.set(k, sM.get(k) - m0)
-            sRR.set(k, sRR.get(k) - r0 * r0)
-            sRM.set(k, sRM.get(k) - r0 * m0)
-            sMM.set(k, sMM.get(k) - m0 * m0)
-        RR.set(w, r)
-        MM.set(w, m)
-        cnt.set(k, cnt.get(k) + 1)
-        sR.set(k, sR.get(k) + r)
-        sM.set(k, sM.get(k) + m)
-        sRR.set(k, sRR.get(k) + r * r)
-        sRM.set(k, sRM.get(k) + r * m)
-        sMM.set(k, sMM.get(k) + m * m)
-if anyNow
-    lastAny := bar_index
-
-bool wave = bar_index - priorAny <= HOLD
-bool buy = myFire and wave and bull
-bool first = myFire and not wave and bull
-bool bear = myFire and not bull
+// An event counts once, only after its 30-minute candle has closed, on whatever timeframe is open
+event(int t) =>
+    var int seen = 0
+    bool hit = not na(t) and t > time and time_close >= t and t > seen
+    if hit
+        seen := t
+    hit
+bool buy = event(buyT)
+bool first = event(firstT)
+bool bear = event(bearT)
+bool dip = event(dipT)
+bool hot = event(hotT)
 
 var bool marked = false
 if buy and strategy.position_size == 0
@@ -118,9 +146,9 @@ bool inTrade = strategy.position_size > 0
 float stopLine = inTrade ? strategy.position_avg_price * (1 - STOP) : na
 if inTrade
     strategy.exit("STOP", "BUY", stop = stopLine, comment_loss = "STOP")
-int held = inTrade ? bar_index - strategy.opentrades.entry_bar_index(0) : 0
-bool timeUp = inTrade and held >= HOLD - 1
-bool zone = inTrade and not marked and not timeUp and myZ >= 3 and close > strategy.position_avg_price
+int left = inTrade ? strategy.opentrades.entry_time(0) + DAY - time_close : 0
+bool timeUp = inTrade and left <= 0
+bool zone = inTrade and not marked and not timeUp and hot and close > strategy.position_avg_price
 if zone
     marked := true
     if exitMode == "Half at SELL ZONE, rest at 24h"
@@ -139,10 +167,10 @@ plotshape(timeUp, "SELL 24h", shape.labeldown, location.abovebar, color.maroon, 
 bgcolor(inTrade ? color.new(color.teal, 90) : na)
 
 // WATCH: a sharp drop that is not big enough to count. A heads-up, never a trade.
-var int lastWatch = -100000
-bool watch = myZ <= -3 and not myFire and not inTrade and bar_index - lastWatch >= HOLD
+var int lastWatch = 0
+bool watch = dip and not inTrade and time_close - lastWatch >= DAY
 if watch
-    lastWatch := bar_index
+    lastWatch := time_close
 plotshape(watch, "WATCH", shape.labelup, location.belowbar, color.yellow, text = "WATCH\nnot a buy", textcolor = color.black, size = size.small)
 
 // One status label that always sits beside the newest candle
@@ -151,8 +179,8 @@ if buy
     buyTime := time_close
 var label status = na
 if barstate.islastconfirmedhistory or barstate.islast
-    string why = not bull ? "Bear market: BTC " + str.tostring(btcNow, "#,###") + "\nneeds to pass " + str.tostring(btc200, "#,###") : "Waiting for a market-wide flush"
-    string head = inTrade ? "BUY IS OPEN\nsell in " + str.tostring((HOLD - held) / 2.0, "0.0") + " hours" : "NO BUY NOW\n" + why
+    string why = me < 0 ? "This coin is not in the tested list,\nso it gets no signals here" : na(btc200) ? "Loading" : not bull ? "Bear market: BTC " + str.tostring(btcNow, "#,###") + "\nneeds to pass " + str.tostring(btc200, "#,###") : "Waiting for a market-wide flush"
+    string head = inTrade ? "BUY IS OPEN\nsell in " + str.tostring(left / 3600000.0, "0.0") + " hours" : "NO BUY NOW\n" + why
     string tail = "\nLast BUY here: " + (na(buyTime) ? "none loaded" : str.format_time(buyTime, "MMM d, HH:mm", "America/Chicago"))
     label.delete(status)
     status := label.new(bar_index + 4, close, head + tail, style = label.style_label_left, color = inTrade ? color.teal : color.new(color.gray, 20), textcolor = color.white, size = size.normal, textalign = text.align_left)
@@ -172,7 +200,7 @@ if barstate.islastconfirmedhistory or barstate.islast
     t.cell(0, 1, "Drop size (needs -4)", text_color = color.white)
     t.cell(1, 1, str.tostring(myZ, "0.0"), text_color = color.white)
     t.cell(0, 2, "Another coin flushed in 24h?", text_color = color.white)
-    t.cell(1, 2, bar_index - lastAny < HOLD ? "Yes, watch" : "No", text_color = color.white)
+    t.cell(1, 2, flushed ? "Yes, watch" : "No", text_color = color.white)
     t.cell(0, 3, "Market", text_color = color.white)
     t.cell(1, 3, bull ? "BULL, buys allowed" : "BEAR, staying out", text_color = bull ? color.lime : color.orange)
     t.cell(0, 4, "Chart result here, no fees", text_color = color.white)
