@@ -19,7 +19,7 @@ int N = 1440    // 30 days
 int MINN = 1368 // 95% of 30 days
 float STOP = 0.20
 
-string base = str.replace(nz(syminfo.basecurrency, ""), "1000", "")
+string base = na(syminfo.basecurrency) ? "" : str.replace(syminfo.basecurrency, "1000", "")
 var array<string> coins = array.from("BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "LTC", "DOT", "TRX", "ATOM", "UNI", "BCH", "ETC", "FIL", "NEAR", "XLM", "AAVE", "APT", "ARB", "OP", "SUI", "SHIB", "PEPE", "ALGO", "VET", "SAND", "XTZ", "ICP", "INJ", "RUNE")
 var int K = coins.size()
 var int me = coins.indexof(base)
