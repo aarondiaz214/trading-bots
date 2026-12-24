@@ -7,6 +7,8 @@ Research only. No bot, no workflow, no orders. Not financial advice.
 | `30_minute_buy_signals.pine` | BTC above its 200-day average | Second wave of a market-wide flush | 24 hours, 20% stop |
 | `30_minute_sell_signals.pine` | BTC below its 200-day average | RSI 70+ bounce while the coin is still 1+ standard deviations down over 3 days | 24 hours, 10% stop |
 
+Both scripts run on any chart timeframe; the rules always read 30-minute candles, so 30 minutes shows the most accurate trade history. A scheduled check restores them from this folder if they break.
+
 Both locked rules on 44 coins never used before (`fresh_coins_result.txt`), raw chart moves:
 
 | | BUY | SELL |
