@@ -46,6 +46,25 @@ plotshape(timeUp, "COVER 24h", shape.labelup, location.belowbar, color.blue, tex
 plot(stopLine, "Stop, 10% above entry", color.orange, 2, plot.style_linebr)
 bgcolor(inTrade ? color.new(color.red, 90) : na)
 
+// WATCH: overbought, but the coin is not down over 3 days. Tested at about zero, so it is a heads-up and never a trade.
+var int lastWatch = -100000
+bool watch = bear and rsi >= 70 and not sell and not inTrade and bar_index - lastWatch >= HOLD
+if watch
+    lastWatch := bar_index
+plotshape(watch, "WATCH", shape.labeldown, location.abovebar, color.yellow, text = "WATCH\nnot a sell", textcolor = color.black, size = size.small)
+
+// One status label that always sits beside the newest candle
+var int sellTime = na
+if sell
+    sellTime := time_close
+var label status = na
+if barstate.islastconfirmedhistory or barstate.islast
+    string why = not bear ? "BTC is above its 200-day average" : (rsi < 70 ? "RSI " + str.tostring(rsi, "0") + ", needs 70" : "RSI ok") + "\n" + (fall > -1 ? "3-day move " + str.tostring(fall, "0.0") + ", needs -1" : "3-day fall ok")
+    string head = inTrade ? "SELL IS OPEN\ncover in " + str.tostring((HOLD - held) / 2.0, "0.0") + " hours" : "NO SELL NOW\n" + why
+    string tail = "\nLast SELL here: " + (na(sellTime) ? "none loaded" : str.format_time(sellTime, "MMM d, HH:mm", "America/Chicago"))
+    label.delete(status)
+    status := label.new(bar_index + 4, close, head + tail, style = label.style_label_left, color = inTrade ? color.red : color.new(color.gray, 20), textcolor = color.white, size = size.normal, textalign = text.align_left)
+
 // Other coins that gave a SELL in the last 24 hours, so one chart covers the whole list
 var array<string> coins = array.from("BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "LTC", "DOT", "TRX", "ATOM", "UNI", "BCH", "ETC", "FIL", "NEAR", "XLM", "AAVE", "APT", "ARB", "OP", "SUI", "SHIB", "PEPE", "ALGO", "VET", "SAND", "XTZ", "ICP", "INJ", "RUNE")
 var array<int> last = array.new<int>(coins.size(), -100000)
@@ -59,7 +78,7 @@ if sell
 if timeUp
     alert("COVER 24h " + syminfo.ticker, alert.freq_once_per_bar_close)
 
-var table t = table.new(position.top_right, 2, 7, bgcolor = color.new(color.black, 15), border_width = 1)
+var table t = table.new(position.bottom_left, 2, 7, bgcolor = color.new(color.black, 15), border_width = 1)
 if barstate.islastconfirmedhistory or barstate.islast
     string hot = ""
     for [k, c] in coins

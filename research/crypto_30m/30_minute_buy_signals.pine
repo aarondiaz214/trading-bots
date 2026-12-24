@@ -131,12 +131,31 @@ if timeUp
     strategy.close("BUY", "24h exit")
 
 plotshape(buy, "BUY", shape.labelup, location.belowbar, color.teal, text = "BUY", textcolor = color.white, size = size.normal)
-plotshape(first and showFirst, "First drop, skip", shape.circle, location.belowbar, color.gray, text = "1st drop\nskip", textcolor = color.gray, size = size.tiny)
-plotshape(bear and showFirst, "Bear market, skip", shape.circle, location.belowbar, color.gray, text = "bear\nskip", textcolor = color.gray, size = size.tiny)
+plotshape(first and showFirst, "First drop, skip", shape.labelup, location.belowbar, color.gray, text = "SKIPPED\nfirst drop", textcolor = color.white, size = size.small)
+plotshape(bear and showFirst, "Bear market, skip", shape.labelup, location.belowbar, color.gray, text = "SKIPPED\nbear market", textcolor = color.white, size = size.small)
 plot(stopLine, "Stop, 20% under entry", color.red, 2, plot.style_linebr)
 plotshape(zone, "SELL ZONE", shape.labeldown, location.abovebar, color.orange, text = "SELL ZONE", textcolor = color.black, size = size.normal)
 plotshape(timeUp, "SELL 24h", shape.labeldown, location.abovebar, color.maroon, text = "SELL 24h", textcolor = color.white, size = size.small)
 bgcolor(inTrade ? color.new(color.teal, 90) : na)
+
+// WATCH: a sharp drop that is not big enough to count. A heads-up, never a trade.
+var int lastWatch = -100000
+bool watch = myZ <= -3 and not myFire and not inTrade and bar_index - lastWatch >= HOLD
+if watch
+    lastWatch := bar_index
+plotshape(watch, "WATCH", shape.labelup, location.belowbar, color.yellow, text = "WATCH\nnot a buy", textcolor = color.black, size = size.small)
+
+// One status label that always sits beside the newest candle
+var int buyTime = na
+if buy
+    buyTime := time_close
+var label status = na
+if barstate.islastconfirmedhistory or barstate.islast
+    string why = not bull ? "Bear market: BTC " + str.tostring(btcNow, "#,###") + "\nneeds to pass " + str.tostring(btc200, "#,###") : "Waiting for a market-wide flush"
+    string head = inTrade ? "BUY IS OPEN\nsell in " + str.tostring((HOLD - held) / 2.0, "0.0") + " hours" : "NO BUY NOW\n" + why
+    string tail = "\nLast BUY here: " + (na(buyTime) ? "none loaded" : str.format_time(buyTime, "MMM d, HH:mm", "America/Chicago"))
+    label.delete(status)
+    status := label.new(bar_index + 4, close, head + tail, style = label.style_label_left, color = inTrade ? color.teal : color.new(color.gray, 20), textcolor = color.white, size = size.normal, textalign = text.align_left)
 
 if buy
     alert("BUY second wave " + syminfo.ticker, alert.freq_once_per_bar_close)
@@ -145,7 +164,7 @@ if zone
 if timeUp
     alert("SELL 24h " + syminfo.ticker, alert.freq_once_per_bar_close)
 
-var table t = table.new(position.top_right, 2, 6, bgcolor = color.new(color.black, 15), border_width = 1)
+var table t = table.new(position.bottom_left, 2, 6, bgcolor = color.new(color.black, 15), border_width = 1)
 if barstate.islastconfirmedhistory or barstate.islast
     string now = inTrade ? (marked ? "IN TRADE, sell zone hit" : "IN TRADE") : "NO TRADE"
     t.cell(0, 0, "Now", text_color = color.white)
