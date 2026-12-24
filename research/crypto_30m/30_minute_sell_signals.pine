@@ -23,7 +23,7 @@ read() =>
 engine() =>
     [x, y] = read()
     float bNow = request.security("BINANCE:BTCUSDT", "30", close, calc_bars_count = BARS)
-    float b200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on)  // yesterday's finished value, so it cannot repaint
+    float b200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on, calc_bars_count = 2000)  // yesterday's finished value, so it cannot repaint
     var int lastSell = -100000
     var int sellT = na
     var int hotT = na
@@ -105,7 +105,7 @@ if barstate.islastconfirmedhistory or barstate.islast
     t.cell(0, 0, "Now", text_color = color.white)
     t.cell(1, 0, inTrade ? "SHORT OPEN" : "NO TRADE", text_color = color.white)
     t.cell(0, 1, "Market", text_color = color.white)
-    t.cell(1, 1, bear ? "BEAR, sells allowed" : "BULL, staying out", text_color = bear ? color.red : color.orange)
+    t.cell(1, 1, na(btc200) ? "UNKNOWN, no signals" : bear ? "BEAR, sells allowed" : "BULL, staying out", text_color = bear ? color.red : color.orange)
     t.cell(0, 2, "RSI (needs 70)", text_color = color.white)
     t.cell(1, 2, str.tostring(rsi, "0"), text_color = color.white)
     t.cell(0, 3, "3-day fall (needs -1)", text_color = color.white)

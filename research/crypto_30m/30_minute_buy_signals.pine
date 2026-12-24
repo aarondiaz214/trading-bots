@@ -39,7 +39,7 @@ engine() =>
     var int lastAny = -100000
 
     float btcNow = request.security("BINANCE:BTCUSDT", "30", close, calc_bars_count = BARS)
-    float btc200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on)  // yesterday's finished value, so it cannot repaint
+    float btc200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on, calc_bars_count = 2000)  // yesterday's finished value, so it cannot repaint
     bool bull = btcNow > btc200
 
     array<float> ra = array.new<float>()
@@ -114,7 +114,7 @@ engine() =>
         buyT := time_close
     if myFire and bull and not wave
         firstT := time_close
-    if myFire and not bull
+    if myFire and btcNow <= btc200
         bearT := time_close
     if myZ <= -3 and not myFire
         dipT := time_close
@@ -203,7 +203,7 @@ if barstate.islastconfirmedhistory or barstate.islast
     t.cell(0, 2, "Another coin flushed in 24h?", text_color = color.white)
     t.cell(1, 2, flushed ? "Yes, watch" : "No", text_color = color.white)
     t.cell(0, 3, "Market", text_color = color.white)
-    t.cell(1, 3, bull ? "BULL, buys allowed" : "BEAR, staying out", text_color = bull ? color.lime : color.orange)
+    t.cell(1, 3, na(btc200) ? "UNKNOWN, no signals" : bull ? "BULL, buys allowed" : "BEAR, staying out", text_color = bull ? color.lime : color.orange)
     t.cell(0, 4, "Chart result here, no fees", text_color = color.white)
     t.cell(1, 4, str.tostring(strategy.netprofit, "0.00") + " " + syminfo.currency, text_color = color.white)
     t.cell(0, 5, "Winning exits here", text_color = color.white)
