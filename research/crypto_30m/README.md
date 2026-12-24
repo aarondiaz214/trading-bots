@@ -1,4 +1,28 @@
-# Crypto 30-minute research: market-flush BUY and laggard SELL (v1)
+# Crypto 30-minute research: second-wave BUY (v2)
+
+Research only. No bot, no workflow, no orders, no Telegram alerts. Not financial advice.
+
+## Current version (24 December 2026)
+
+**BUY** when a coin falls 4+ standard deviations in one 30-minute candle, the market explains at least half of it, **and another coin already flushed in the previous 24 hours**. The first coin to drop is skipped.
+**SELL ZONE** marks buying exhaustion: one 3+ standard deviation up candle while in profit. Sell half there and the rest at 24 hours.
+
+After 0.30% costs, full 24-hour hold:
+
+| Coins and dates | First drop (now skipped) | Second wave (now the BUY) |
+| --- | --- | --- |
+| Main 20, 2021-23 (used to choose the rule) | -0.14%, 50% winners | +1.75%, 59% winners |
+| Main 20, 2024-26 | -0.26%, 48% | +2.39%, 67% |
+| 15 other coins | +0.08%, 50% | +2.04%, 62% |
+| 15 coins with a Coinbase perpetual, last 12 months | -0.66%, 45% | +1.07%, 66% |
+
+Limits: the condition was the best of 11 buying features tried at two holds, all on dates looked at before. 2022 lost money (-0.46% a trade). Trades come in clusters, about 33 market events a year. Only new data can confirm it.
+
+`crypto30_second_wave.pine` is the TradingView script. `second_wave_results.txt` has the audit and the exit comparison.
+
+---
+
+# Version 1 (superseded)
 
 Research only. No bot, no workflow, no orders, no Telegram alerts. Not financial advice.
 
