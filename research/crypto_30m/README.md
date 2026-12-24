@@ -1,4 +1,31 @@
-# Crypto 30-minute research: second-wave BUY (v2)
+# Crypto 30-minute research: second-wave BUY (v3)
+
+Research only. No bot, no workflow, no orders. Not financial advice.
+
+**BUY** at a 30-minute close when all four are true: the coin falls 4+ standard deviations in one candle; the market explains at least half of it; another coin already flushed in the previous 24 hours; BTC is above its 200-day average.
+**Exit** after 24 hours, with a 20% disaster stop. SELL ZONE is a visual take-profit hint only.
+
+## Sealed test: July 2018 to December 2020, opened once
+
+Rule and pass marks were fixed first (`v3.py`, `v3.sha`). Raw chart moves, one vote per market event.
+
+| Pass mark | Needed | Result |
+| --- | --- | --- |
+| Market events | 30 | 49 |
+| Average after 0.30% costs | +0.50% | +1.81% |
+| Median event | above 0 | +2.44% |
+| Events that rose | 55% | 67% |
+| Average without the best event | above 0 | +1.86% |
+
+Drops the rule skips, same years, average per signal: second wave under the 200-day -1.81%, first drop over it +0.24%, first drop under it -0.72%.
+
+Limits: no signals at all in bear markets; BTC itself gained only 0.13% a signal; 2025 was nearly flat; 10 to 23 other coins in 2018-20 instead of about 34; delisted coins are missing.
+
+`crypto30_v3.pine` is the TradingView script.
+
+---
+
+# Version 2 (superseded)
 
 Research only. No bot, no workflow, no orders, no Telegram alerts. Not financial advice.
 

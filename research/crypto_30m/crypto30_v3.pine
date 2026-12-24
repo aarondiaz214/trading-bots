@@ -1,0 +1,162 @@
+//@version=6
+// Crypto 30m Second-Wave BUY v3, 24 Dec 2026. Research tool, not financial advice.
+// BUY needs all four at a candle close:
+//   1. This coin falls 4+ standard deviations in one 30-minute candle.
+//   2. The whole market explains at least half of that fall.
+//   3. Another coin already had the same kind of flush in the previous 24 hours. The first coin to drop is skipped.
+//   4. BTC is above its 200-day average. In a bear market this script stays out.
+// STOP: 20% under the entry. It is a disaster brake, not a target.
+// SELL ZONE: buying looks exhausted, one 3+ standard deviation up candle while the trade is in profit.
+// SELL 24h: time is up. There is no short selling in this script.
+strategy("Crypto 30m Second-Wave BUY v3", "Wave30 v3", overlay = true, initial_capital = 10000, default_qty_type = strategy.cash, default_qty_value = 1000, commission_type = strategy.commission.percent, commission_value = 0, pyramiding = 0, max_labels_count = 500)
+
+string exitMode = input.string("Hold full 24h", "How to sell", options = ["Half at SELL ZONE, rest at 24h", "All at SELL ZONE", "Hold full 24h"])
+bool showFirst = input.bool(true, "Show skipped drops")
+int HOLD = 48   // 24 hours
+int N = 1440    // 30 days
+int MINN = 1368 // 95% of 30 days
+float STOP = 0.20
+
+if timeframe.period != "30"
+    runtime.error("Use the 30-minute chart.")
+string base = str.replace(syminfo.basecurrency, "1000", "")
+var array<string> coins = array.from("BTC", "ETH", "SOL", "XRP", "BNB", "DOGE", "ADA", "LINK", "AVAX", "LTC", "DOT", "TRX", "ATOM", "UNI", "BCH", "ETC", "FIL", "NEAR", "XLM", "AAVE", "APT", "ARB", "OP", "SUI", "SHIB", "PEPE", "ALGO", "VET", "SAND", "XTZ", "ICP", "INJ", "RUNE")
+var int K = coins.size()
+var int me = coins.indexof(base)
+if me < 0
+    runtime.error("This coin is not in the tested list.")
+
+// 30-day history of every coin's return and of the market move it faced
+var array<float> RR = array.new<float>(K * N)
+var array<float> MM = array.new<float>(K * N)
+var array<int> cnt = array.new<int>(K, 0)
+var array<float> sR = array.new<float>(K, 0.0)
+var array<float> sM = array.new<float>(K, 0.0)
+var array<float> sRR = array.new<float>(K, 0.0)
+var array<float> sRM = array.new<float>(K, 0.0)
+var array<float> sMM = array.new<float>(K, 0.0)
+var array<int> lastFire = array.new<int>(K, -100000)
+var int lastAny = -100000
+
+float btcNow = request.security("BINANCE:BTCUSDT", "30", close)
+float btc200 = request.security("BINANCE:BTCUSDT", "D", ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on)  // yesterday's finished value, so it cannot repaint
+bool bull = btcNow > btc200
+
+array<float> ra = array.new<float>()
+for c in coins
+    float a = request.security("BINANCE:" + c + "USDT", "30", math.log(close / close[1]), ignore_invalid_symbol = true)
+    ra.push(a)
+array<float> so = array.new<float>()
+for v in ra
+    if not na(v)
+        so.push(v)
+so.sort()
+int n = so.size()
+
+int priorAny = lastAny
+bool anyNow = false
+float myZ = na
+float myShare = na
+bool myFire = false
+int slot = bar_index % N
+for k = 0 to K - 1
+    float r = ra.get(k)
+    if not na(r) and n >= 9
+        int pos = so.binary_search(r)
+        int lo = int((n - 2) / 2)
+        int hi = int((n - 1) / 2)
+        float m = (so.get(lo + (lo >= pos ? 1 : 0)) + so.get(hi + (hi >= pos ? 1 : 0))) / 2
+        int q = cnt.get(k)
+        if q >= MINN
+            float mr = sR.get(k) / q
+            float mm = sM.get(k) / q
+            float vr = sRR.get(k) / q - mr * mr
+            float vm = sMM.get(k) / q - mm * mm
+            float z = r / math.sqrt(vr * q / (q - 1))
+            float share = (sRM.get(k) / q - mr * mm) / vm * m / r
+            bool fire = z <= -4 and share >= 0.5 and bar_index - lastFire.get(k) >= HOLD
+            if fire
+                lastFire.set(k, bar_index)
+                anyNow := true
+            if k == me
+                myZ := z
+                myShare := share
+                myFire := fire
+        // replace the 30-day-old value with this candle
+        int w = k * N + slot
+        float r0 = RR.get(w)
+        if not na(r0)
+            float m0 = MM.get(w)
+            cnt.set(k, cnt.get(k) - 1)
+            sR.set(k, sR.get(k) - r0)
+            sM.set(k, sM.get(k) - m0)
+            sRR.set(k, sRR.get(k) - r0 * r0)
+            sRM.set(k, sRM.get(k) - r0 * m0)
+            sMM.set(k, sMM.get(k) - m0 * m0)
+        RR.set(w, r)
+        MM.set(w, m)
+        cnt.set(k, cnt.get(k) + 1)
+        sR.set(k, sR.get(k) + r)
+        sM.set(k, sM.get(k) + m)
+        sRR.set(k, sRR.get(k) + r * r)
+        sRM.set(k, sRM.get(k) + r * m)
+        sMM.set(k, sMM.get(k) + m * m)
+if anyNow
+    lastAny := bar_index
+
+bool wave = bar_index - priorAny <= HOLD
+bool buy = myFire and wave and bull
+bool first = myFire and not wave and bull
+bool bear = myFire and not bull
+
+var bool marked = false
+if buy and strategy.position_size == 0
+    strategy.entry("BUY", strategy.long)
+    strategy.exit("STOP", "BUY", loss = close * STOP / syminfo.mintick, comment_loss = "STOP")
+    marked := false
+bool inTrade = strategy.position_size > 0
+float stopLine = inTrade ? strategy.position_avg_price * (1 - STOP) : na
+if inTrade
+    strategy.exit("STOP", "BUY", stop = stopLine, comment_loss = "STOP")
+int held = inTrade ? bar_index - strategy.opentrades.entry_bar_index(0) : 0
+bool timeUp = inTrade and held >= HOLD - 1
+bool zone = inTrade and not marked and not timeUp and myZ >= 3 and close > strategy.position_avg_price
+if zone
+    marked := true
+    if exitMode == "Half at SELL ZONE, rest at 24h"
+        strategy.close("BUY", "SELL ZONE half", qty_percent = 50)
+    if exitMode == "All at SELL ZONE"
+        strategy.close("BUY", "SELL ZONE")
+if timeUp
+    strategy.close("BUY", "24h exit")
+
+plotshape(buy, "BUY", shape.labelup, location.belowbar, color.teal, text = "BUY", textcolor = color.white, size = size.normal)
+plotshape(first and showFirst, "First drop, skip", shape.circle, location.belowbar, color.gray, text = "1st drop\nskip", textcolor = color.gray, size = size.tiny)
+plotshape(bear and showFirst, "Bear market, skip", shape.circle, location.belowbar, color.gray, text = "bear\nskip", textcolor = color.gray, size = size.tiny)
+plot(stopLine, "Stop, 20% under entry", color.red, 2, plot.style_linebr)
+plotshape(zone, "SELL ZONE", shape.labeldown, location.abovebar, color.orange, text = "SELL ZONE", textcolor = color.black, size = size.normal)
+plotshape(timeUp, "SELL 24h", shape.labeldown, location.abovebar, color.maroon, text = "SELL 24h", textcolor = color.white, size = size.small)
+bgcolor(inTrade ? color.new(color.teal, 90) : na)
+
+if buy
+    alert("BUY second wave " + syminfo.ticker, alert.freq_once_per_bar_close)
+if zone
+    alert("SELL ZONE " + syminfo.ticker + ": buying looks exhausted", alert.freq_once_per_bar_close)
+if timeUp
+    alert("SELL 24h " + syminfo.ticker, alert.freq_once_per_bar_close)
+
+var table t = table.new(position.top_right, 2, 6, bgcolor = color.new(color.black, 15), border_width = 1)
+if barstate.islastconfirmedhistory or barstate.islast
+    string now = inTrade ? (marked ? "IN TRADE, sell zone hit" : "IN TRADE") : "NO TRADE"
+    t.cell(0, 0, "Now", text_color = color.white)
+    t.cell(1, 0, now, text_color = color.white)
+    t.cell(0, 1, "Drop size (needs -4)", text_color = color.white)
+    t.cell(1, 1, str.tostring(myZ, "0.0"), text_color = color.white)
+    t.cell(0, 2, "Another coin flushed in 24h?", text_color = color.white)
+    t.cell(1, 2, bar_index - lastAny < HOLD ? "Yes, watch" : "No", text_color = color.white)
+    t.cell(0, 3, "Market", text_color = color.white)
+    t.cell(1, 3, bull ? "BULL, buys allowed" : "BEAR, staying out", text_color = bull ? color.lime : color.orange)
+    t.cell(0, 4, "Chart result here, no fees", text_color = color.white)
+    t.cell(1, 4, str.tostring(strategy.netprofit, "0.00") + " " + syminfo.currency, text_color = color.white)
+    t.cell(0, 5, "Winning exits here", text_color = color.white)
+    t.cell(1, 5, str.tostring(strategy.wintrades) + " of " + str.tostring(strategy.closedtrades), text_color = color.white)
