@@ -4,6 +4,8 @@ Aaron's bots, running on GitHub Actions. No Mac, Terminal, Colab tab or IB Gatew
 Each bot has its **own** Telegram bot and secret, and never posts to another strategy's bot.
 Alert and paper-trading tools for education only. Not financial advice.
 
+**All bots are paused since 24 Dec 2026.** No workflow has a schedule. The times below are what each bot used before the pause.
+
 | Bot | What it does | When (Central time, trading days) | Alerts |
 | --- | --- | --- | --- |
 | **Potter × Fourier** (`bots/potter`) | ITM directional option scan + options market update with chart and thesis | 8:30 AM, then hourly to 3:00 PM | @potter_and_fourier_bot |

@@ -4,9 +4,11 @@ name: HUBB Options Buy Signals (alerts)
 # BUY CALL / BUY PUT alerts with a chart and thesis to the HUBB Telegram bot only.
 # Cron is UTC and covers both EST and EDT; the :50 run is a backup for a late or skipped :35 run.
 # The bot itself decides whether a scan is due and never sends the same hour twice.
+# PAUSED 2026-12-24 at Aaron's request: one controlled research environment, nothing runs by itself.
+# To resume, delete the leading '# ' from the schedule lines below.
 on:
-  schedule:
-    - cron: "35,50 13-20 * * 1-5"
+#  schedule:
+#     - cron: "35,50 13-20 * * 1-5"
   workflow_dispatch:
     inputs:
       mode:
