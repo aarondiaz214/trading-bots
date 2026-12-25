@@ -1,7 +1,9 @@
 name: Swing-Reversal x QUBO (alerts)
+# PAUSED 2026-12-24 at Aaron's request: one controlled research environment, nothing runs by itself.
+# To resume, delete the leading '# ' from the schedule lines below.
 on:
-  schedule:
-    - cron: "7,22,37,52 13-21 * * 1-5"
+#  schedule:
+#     - cron: "7,22,37,52 13-21 * * 1-5"
   workflow_dispatch:
     inputs:
       mode:

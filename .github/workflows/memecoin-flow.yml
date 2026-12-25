@@ -7,9 +7,11 @@ name: Memecoin Flow Scanner (alerts)
 # at every status message and after every alert. When a normal run finishes it starts the next one itself
 # (workflow_dispatch with GITHUB_TOKEN), so it runs 24/7 even if GitHub's schedule never fires. The schedule
 # stays as a backup. To stop the bot: cancel the running run (a cancelled run does not start another).
+# PAUSED 2026-12-24 at Aaron's request: one controlled research environment, nothing runs by itself.
+# To resume, delete the leading '# ' from the schedule lines below.
 on:
-  schedule:
-    - cron: "*/15 * * * *"
+#  schedule:
+#     - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -54,7 +56,7 @@ jobs:
         if: always()
         run: bash scripts/commit_state.sh state/memecoin_flow
       - name: Start the next run
-        if: ${{ !cancelled() && (inputs.mode || 'normal') == 'normal' }}
+        if: ${{ false }}   # PAUSED 2026-12-24. Was: ${{ !cancelled() && (inputs.mode || 'normal') == 'normal' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run memecoin-flow.yml --ref main -f mode=normal
