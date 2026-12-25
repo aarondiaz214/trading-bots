@@ -21,7 +21,7 @@ Gates: 1 data (live two-sided quotes) | 2 event (no earnings before expiry) |
 Account size is NOT checked (alert-only).
 
 Schedule: every 15 minutes, Monday-Friday, 9:30 AM - 4:00 PM Eastern (8:30-3:00 Central).
-Alerts: ntfy feed (https://ntfy.sh/aarondiaz) + Mac popup. Each trade alerts once a day.
+Alerts: private ntfy feed (name kept in the ETN_NTFY_TOPIC secret) + Mac popup. Each trade alerts once a day.
 Educational software, not financial advice. Options can lose 100% of premium.
 """
 import json, math, os, time, hashlib, argparse, datetime as dt
@@ -57,7 +57,7 @@ CONFIG = dict(
     TIME_STOP_FRAC=0.5,
     MARKET_OPEN=(9, 30), MARKET_CLOSE=(16, 0),   # Eastern time
     SCAN_MINUTES=15,
-    NTFY_TOPIC="aarondiaz",
+    NTFY_TOPIC=os.environ.get("ETN_NTFY_TOPIC", "").strip(),   # never write the feed name in this public repo
     NTFY_SERVER="https://ntfy.sh",
     NOTIFY_MAC=True,
     BOARD_TO_NTFY=True,             # also post the DO / DUNNO / DON'T summary

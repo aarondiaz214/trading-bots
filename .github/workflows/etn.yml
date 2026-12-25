@@ -28,6 +28,7 @@ jobs:
       - name: Run
         env:
           BOT_STATE_DIR: ${{ github.workspace }}/state/etn
+          ETN_NTFY_TOPIC: ${{ secrets.ETN_NTFY_TOPIC }}
           ETN_HOME: ${{ github.workspace }}/state/etn
           ETN_DATA_DIR: ${{ github.workspace }}/state/etn/data
         run: |

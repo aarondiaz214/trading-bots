@@ -1,10 +1,7 @@
-name: Trend Join v2 (Alpaca paper)
+name: Trend Join v2 (manual review only, no orders)
+# Schedule removed 2026-12-24 at Aaron's request: no background trading bots, no automated paper orders.
+# It now starts only when someone presses "Run workflow", and the program cannot send orders.
 on:
-  schedule:
-    - cron: "4,14,24,34,44,54 13-21 * * 1-5"
-    - cron: "14,44 23 * * 1-5"
-  push:
-    paths: [".github/run-now/trend-join-test", ".github/run-now/trend-join-nightly"]   # touching trend-join-test runs a connection test, trend-join-nightly rebuilds the prefilter
   workflow_dispatch:
     inputs:
       mode:
@@ -44,8 +41,7 @@ jobs:
             git diff --name-only HEAD~1 HEAD | grep -q trend-join-nightly && ARG="--job=nightly" || ARG="--test"
           fi
           [ "${{ inputs.mode }}" = "force" ] && ARG="--job=nightly"
-          # during market hours a normal run stays alive and works every 90 s (handoff to the next queued run at ~5.5 h)
-          [ -z "$ARG" ] && ARG="--loop"
+          # one pass only: no all-day loop
           python -u bots/trend_join/trend_join.py $ARG
       - name: Save memory
         if: always()

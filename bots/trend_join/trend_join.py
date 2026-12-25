@@ -43,6 +43,17 @@ STATE = pathlib.Path(os.environ.get("BOT_STATE_DIR", HERE / "state")).resolve()
 STATE.mkdir(parents=True, exist_ok=True)
 ET = ZoneInfo("America/New_York")
 PAPER_URL = "https://paper-api.alpaca.markets"
+
+# Aaron's rule, 2026-12-24: paper orders count as automated execution, so this program may never
+# create, change or cancel an order. It can only read. There is no setting that turns orders back on.
+class OrdersDisabled(RuntimeError):
+    pass
+
+
+def block_order(what):
+    raise OrdersDisabled(f"BLOCKED: {what}. Automated orders, paper included, are switched off.")
+
+
 DATA_URL = "https://data.alpaca.markets"
 
 
@@ -130,6 +141,8 @@ class Alpaca:
         self.h = {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": sec}
 
     def _req(self, method, path, base=None, **kw):
+        if method.upper() != "GET":
+            block_order(f"{method} {path}")
         url = (base or self.base) + path
         for i in range(3):
             r = requests.request(method, url, headers=self.h, timeout=30, **kw)
@@ -740,38 +753,23 @@ def job_cycle(ap, day, slot, now, trades, day_state):
         if not p:
             journal("SKIP", sym=s, why=why)
             continue
-        trade, why = place(ap, w, p, eq, R)
-        if not trade:
-            journal("SKIP", sym=s, why=why)
-            continue
-        trades.append(trade)
-        open_now.append(trade)
-        journal("ORDER", **{k: v for k, v in trade.items() if k != "entry_ids"})
-        msgs.append(f"🟢 <b>BUY-STOP {s}</b> ({p['setup']}) | {trade['qty']} sh in thirds\n"
+        # No order is sent. The setup is written down for manual review only.
+        journal("HYPOTHETICAL", sym=s, setup=p["setup"], trigger=p["trigger"], limit=p["limit"], stop=p["stop"],
+                target=p["target"], rr=round(p["rr"], 2))
+        msgs.append(f"📝 <b>Setup for manual review: {s}</b> ({p['setup']}) - NO ORDER WAS SENT\n"
                     f"Entry above {p['trigger']} (limit {p['limit']}) | stop {p['stop']} | 1R = ${p['risk']:.2f}/sh\n"
-                    f"Targets: +1R {trade['tps'][0]}, +2R {trade['tps'][1]}, room target {p['target']} ({p['rr']:.1f}R)\n"
+                    f"Room target {p['target']} ({p['rr']:.1f}R)\n"
                     f"Thesis: {html.escape(w.get('news', '')[:140])} - leader (3-mo vs SPY {w['rs63']*100:+.0f}%) gapping "
                     f"{w['gap']:.1f}% with {rv:.1f}x volume; market gate open (SPY above 50-day and VWAP, VIX {m['vix']:.1f}).\n"
-                    f"Order waits at Alpaca (paper) and expires in 30 min if not triggered.")
+                    f"Review by hand. This program cannot place orders.")
     return msgs
 
 
 def job_flatten(ap, trades):
     pos = ap.positions()
-    ap.cancel_all()
-    if not pos:
-        return None
-    time.sleep(2)
-    for s in pos:
-        try:
-            close_symbol(ap, s)
-        except Exception as e:
-            print("flatten", s, e)
-    for t in trades:
-        if t["status"] in ("open", "pending"):
-            t["status"] = "closed"
-    journal("FLATTEN", symbols=list(pos))
-    return f"🧹 <b>Trend Join v2 flatten</b>: cancelled all orders and sent marketable-limit sells for {', '.join(pos)}."
+    if pos:
+        return "⚠️ <b>Trend Join v2</b>: the paper account holds " + ", ".join(pos) + ". This program cannot close it; close it by hand in Alpaca."
+    return None
 
 
 def job_reconcile(ap, day, trades):
@@ -784,12 +782,7 @@ def job_reconcile(ap, day, trades):
              f"Orders placed {len(trades)}, filled {len(taken)} | day P&amp;L ${pnl:+,.2f} ({pnl / R:+.2f}R) | equity ${float(acct['equity']):,.0f} (paper)"]
     if pos:
         lines.insert(1, "🚨 <b>STILL OPEN at the close:</b> " + ", ".join(f"{s} {p['qty']} sh" for s, p in pos.items())
-                     + " - sending closing orders again.")
-        for s in pos:
-            try:
-                close_symbol(ap, s)
-            except Exception as e:
-                print("reconcile close", s, e)
+                     + " - close by hand in Alpaca. No closing order was sent.")
     journal("RECONCILE", pnl=round(pnl, 2), open=list(pos), filled=len(taken))
     return "\n".join(lines)
 
